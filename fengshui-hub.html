@@ -207,6 +207,17 @@ body.lean .talk{display:none;}
 .lvbox{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:#fff;position:relative;flex:none;}
 .lvbox::after{content:"";position:absolute;inset:22px;border:1.5px dashed #b9c0d0;border-radius:50%;}
 .lvbox i{position:absolute;left:23px;top:23px;width:14px;height:14px;border-radius:50%;background:#d0453a;}
+
+/* 洛書底盤 */
+.lsd summary{cursor:pointer;list-style:none;display:block}.lsd summary::-webkit-details-marker{display:none}
+.lsd summary b{display:block;font-size:1.15rem;color:var(--pri2)}.lsd summary b::before{content:"▸ "}.lsd[open] summary b::before{content:"▾ "}
+.lsd summary span{font-size:.88rem;color:var(--dim)}
+.lsg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lsc{border-radius:13px;padding:9px 2px 8px;text-align:center;border:1.5px solid #0001;min-width:0}
+.lsdir{font-size:.9rem;font-weight:800;color:#39425a}.lsnum{font-size:2.3rem;font-weight:900;line-height:1.05;font-family:"Noto Serif TC",serif}
+.lsst{font-size:1rem;font-weight:800}.lsgua{font-size:.82rem;font-weight:700;color:#39425a;margin-top:2px;white-space:nowrap}.lswho{font-size:.76rem;color:#5a6480;margin-top:1px;white-space:nowrap}
+.lsc.mu{background:#e3f3e6}.lsc.mu .lsnum,.lsc.mu .lsst{color:#1d7a43}.lsc.huo{background:#fde5e1}.lsc.huo .lsnum,.lsc.huo .lsst{color:#c2402d}
+.lsc.tu{background:#f8eed2}.lsc.tu .lsnum,.lsc.tu .lsst{color:#96690c}.lsc.jin{background:#eef0f4}.lsc.jin .lsnum,.lsc.jin .lsst{color:#59627a}.lsc.shui{background:#e1ecfb}.lsc.shui .lsnum,.lsc.shui .lsst{color:#2356a8}
 /* 底部導覽 */
 .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
 .nav .in{display:flex;width:100%;max-width:760px;gap:4px;}
@@ -1800,9 +1811,14 @@ function buildDB(){const d=[];const add=(c,t,b,s)=>d.push({c,t,b,s});
  add('奇門','超神、接氣、置閏','符頭先於節氣到叫超神，後於節氣到叫接氣。超神超過九天，在芒種或大雪之後置閏，重複一個節氣的三元，把符頭與節氣拉回來。','《奇門遁甲統宗》');
  add('納音','納音五行怎麼用','六十甲子兩兩一組配一個納音，如甲子乙丑海中金。以出生年的納音五行，定個人的補運顏色與方位。金：白金銀；木：青綠；水：藍黑；火：紅紫；土：黃褐。','《三命通會・論納音》');
  return d;}
+const LUOSHU=[['東南',4,'四綠木','巽卦・長女','文昌、名聲','mu'],['南',9,'九紫火','離卦・中女','名氣、喜慶','huo'],['西南',2,'二黑土','坤卦・母親','女主人、人緣','tu'],['東',3,'三碧木','震卦・長男','健康、衝勁','mu'],['中宮',5,'五黃土','全家核心','保持空、亮','tu'],['西',7,'七赤金','兌卦・少女','口才、子女','jin'],['東北',8,'八白土','艮卦・少男','學業、財庫','tu'],['北',1,'一白水','坎卦・中男','事業、智慧','shui'],['西北',6,'六白金','乾卦・父親','貴人、權威','jin']];
+function luoshuCard(){return `<div class="card"><details class="lsd"${S.lsOpen?' open':''} ontoggle="S.lsOpen=this.open;save()"><summary><b>洛書九宮（固定不變的底盤）</b><span>後天八卦方位，各派共用。點開看</span></summary>
+ <div class="compass-n" style="margin-top:10px">↑ 南（上面是南、下面是北）</div>
+ <div class="lsg">${LUOSHU.map(x=>`<div class="lsc ${x[5]}"><div class="lsdir">${x[0]}</div><div class="lsnum">${x[1]}</div><div class="lsst">${x[2]}</div><div class="lsgua">${x[3]}</div><div class="lswho">${x[4]}</div></div>`).join('')}</div>
+ <div class="box n" style="margin-top:12px;line-height:1.7"><b>口訣</b>：戴九履一，左三右七，<br>二四為肩，六八為足，五居中央。<br><b>特性</b>：橫、直、斜三個數相加都是 15。<br><b>怎麼用</b>：流年紫白、玄空飛星都是疊在這張底盤上看，星飛到哪一格，就應在那一格的人和事。<br><span class="src">出處 《洛書》；後天八卦方位見《周易・說卦傳》</span></div></details></div>`;}
 function renderDB(){const el=$('pg-db');if(!DB)DB=buildDB();
  const cats=['全部',...new Set(DB.map(x=>x.c))];
- el.innerHTML=`<div class="card"><h2>查資料</h2><div class="tagline">打關鍵字，或點分類。每一條都附古籍出處，共 ${DB.length} 條</div>
+ el.innerHTML=luoshuCard()+`<div class="card"><h2>查資料</h2><div class="tagline">打關鍵字，或點分類。每一條都附古籍出處，共 ${DB.length} 條</div>
   <input type="search" id="dbq" placeholder="例如：五黃、絕命、穿堂、白虎、生門" oninput="dbList()">
   <div class="subtabs" style="margin-top:12px">${cats.map(c=>`<button class="${dbCat===c?'on':''}" onclick="dbCat='${c}';renderDB()">${c}</button>`).join('')}</div><div id="dbl"></div></div>`;dbList();}
 function dbList(){const q=($('dbq').value||'').trim();
