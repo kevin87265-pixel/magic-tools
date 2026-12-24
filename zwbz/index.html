@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap">
+<title>紫微八字總站</title>
+<meta name="claude:search" content="紫微斗數與八字的總站，全部功能都在同一頁。首頁一個畫面不用滑，直接進排盤、課程、速查與古書搜尋，並顯示今天的節氣、當令五行與干支十神。可以照課程順序學與教、直接開紫微排盤與八字排盤、查速查表，並全文搜尋紫微斗數全書、子平真詮、滴天髓、淵海子平、窮通寶鑑、三命通會、神峰通考的原文與白話。淺色、大字、手機直向瀏覽。">
+<style>
+:root{color-scheme:light only;--bg:#f2f3f7;--card:#fff;--ink:#171a21;--ink2:#566070;--line:#d9dde6;--main:#2b3a67;--main-soft:#e6eaf6;--zw:#6a3fa0;--zw-soft:#efe8f8;--bz:#a8401f;--bz-soft:#f9ebe5;--ok:#1f6b3f;--ok-soft:#e0f1e6;--warn:#8a5a00;--warn-soft:#fbefd2;
+ --wood:#25703f;--fire:#c0361f;--earth:#8a6410;--metal:#5b6675;--water:#24437f;--sea:#2b3a67;--sea1:#d7e6f8;--sea2:#f1f7fe}
+*{box-sizing:border-box}
+html{background:#f2f3f7}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:17px;line-height:1.65;text-wrap:pretty;padding:0 14px 104px}
+body.home{padding-bottom:0}
+.wrap{max-width:720px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,24,32,.05),0 6px 18px rgba(20,24,32,.05)}
+.card>h2{margin:0 0 8px;font-size:20px;font-weight:800}
+.sub{color:var(--ink2);font-size:15px}
+.w木{color:var(--wood)}.w火{color:var(--fire)}.w土{color:var(--earth)}.w金{color:var(--metal)}.w水{color:var(--water)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mist" aria-hidden="true"><svg viewBox="0 0 400 230" preserveAspectRatio="none"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdbff0" stop-opacity=".55"/><stop offset="1" stop-color="#cdbff0" stop-opacity="0"/></linearGradient></defs><path d="M0 120 C40 80 70 95 100 70 C130 45 150 85 185 75 C225 62 240 30 275 55 C310 80 340 50 400 85 L400 230 L0 230Z" fill="url(#mg)"/><path d="M0 160 C50 130 90 150 140 125 C190 100 230 140 280 120 C330 100 360 125 400 110 L400 230 L0 230Z" fill="url(#mg)" opacity=".8"/><circle cx="345" cy="38" r="24" fill="#fff" opacity=".55"/><circle cx="345" cy="38" r="30" fill="none" stroke="#fff" opacity=".5"/></svg></div>
+<div class="wrap">
+
+<!-- ============ 今日 ============ -->
+<style>
+.ic{width:24px;height:24px;flex:none}
+body.home{overflow:hidden}
+#v-home.on{display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 88px - env(safe-area-inset-bottom,0px));padding:12px 0 6px;position:relative}
+#fxc{position:absolute;left:0;right:0;top:0;height:150px;width:100%;pointer-events:none;opacity:.7}
+#v-home>*:not(canvas){position:relative}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14.5px;color:var(--ink2);font-weight:600}
+.strip .jq{flex:none;font-weight:800;color:var(--sea);background:var(--sea1);border-radius:999px;padding:3px 12px;font-size:14px}
+.hello{margin:0;font-size:25px;font-weight:900;color:var(--main);letter-spacing:.02em;line-height:1.3}
+.find{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:11px 16px;color:var(--ink2);font-size:16.5px;text-align:left;box-shadow:0 2px 10px rgba(20,24,32,.05)}
+.find .ic{color:var(--main)}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;text-align:left;border:0;border-radius:22px;padding:14px;min-height:0;overflow:hidden;box-shadow:0 6px 18px rgba(20,24,32,.06)}
+.tile .ic{width:30px;height:30px}
+.tile b{display:block;font-size:20px;font-weight:900;line-height:1.25}
+.tile small{font-size:13.5px;line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.zw{background:linear-gradient(150deg,#7a4fb3,#5b3492);color:#fff}
+.tile.bz{background:linear-gradient(150deg,#c4552e,#9c3a1b);color:#fff}
+.tile.zwl{background:#fff;color:var(--zw);border:1.5px solid #dccdf0}
+.tile.bzl{background:#fff;color:var(--bz);border:1.5px solid #f0d3c7}
+.tile.zwl small,.tile.bzl small{color:var(--ink2)}
+@media (max-height:720px){.hello{display:none}.tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:10px 12px}.tile .ic{width:26px;height:26px}.tile b{font-size:18px}.tile small{-webkit-line-clamp:1}}
+@media (max-height:600px){.tile small{display:none}#v-home.on{gap:8px}}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini button,.mini a{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 4px;font-size:15px;font-weight:800;color:var(--main)}
+.mini .ic{width:18px;height:18px}
+.today{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(20,24,32,.05)}
+.today .gz{flex:none;font-family:"Songti TC","Noto Serif TC",serif;font-size:24px;font-weight:900;line-height:1}
+.today .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.4;color:var(--ink2)}
+.today .tx b{color:var(--ink);font-size:16px}
+.today em{flex:none;font-style:normal;font-size:13px;color:var(--main);font-weight:800}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(20,24,32,.35);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-width:720px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px;font-size:20px;font-weight:900}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:rtl}
+.pl{direction:ltr;background:#f6f7fa;border-radius:16px;padding:10px 4px;text-align:center}
+.pl small{display:block;font-size:13.5px;color:var(--ink2)}
+.pl b{display:block;font-size:30px;line-height:1.25;font-weight:900;font-family:"Songti TC","Noto Serif TC",serif}
+.pl i{font-style:normal;font-size:13.5px;font-weight:700}
+.sheet h3{margin:14px 0 6px;font-size:16px;font-weight:800}
+.gans{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.gans button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 0;font-size:19px;font-weight:800;font-family:"Songti TC","Noto Serif TC",serif}
+.gans button.on{border-color:currentColor;box-shadow:inset 0 0 0 2px currentColor}
+#jqSay{font-size:15px;color:var(--ink2);margin:10px 0 0}
+.sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.sheet .row button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px;font-weight:800;font-size:16px}
+.sheet .row button.pri{background:var(--main);border-color:var(--main);color:#fff}
+</style>
+<section class="view on" id="v-home">
+  <canvas id="fxc"></canvas>
+  <div class="strip"><span id="hDate">紫微八字總站</span><span class="jq" id="hJq"></span></div>
+  <h1 class="hello">今天要做什麼？</h1>
+  <button class="find" id="homeFind"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>查古書：輸入星曜、十神、名詞</span></button>
+  <div class="tiles">
+    <button class="tile zw" data-go="zwpan"><span class="art"><svg viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="34"/><circle cx="40" cy="40" r="24" opacity=".8"/><circle cx="40" cy="40" r="6" fill="#fff" stroke="none"/><path d="M40 40 L74.0 40.0" opacity=".55"/><path d="M40 40 L69.4 57.0" opacity=".55"/><path d="M40 40 L57.0 69.4" opacity=".55"/><path d="M40 40 L40.0 74.0" opacity=".55"/><path d="M40 40 L23.0 69.4" opacity=".55"/><path d="M40 40 L10.6 57.0" opacity=".55"/><path d="M40 40 L6.0 40.0" opacity=".55"/><path d="M40 40 L10.6 23.0" opacity=".55"/><path d="M40 40 L23.0 10.6" opacity=".55"/><path d="M40 40 L40.0 6.0" opacity=".55"/><path d="M40 40 L57.0 10.6" opacity=".55"/><path d="M40 40 L69.4 23.0" opacity=".55"/><path d="M40 20l4.5 12.5L58 34l-10.5 8 3.5 13L40 47.5 29 55l3.5-13L22 34l13.5-1.5z" fill="rgba(255,255,255,.28)"/></svg></span><span class="lb"><b>紫微排盤</b><small>排一張盤、看大限流年</small></span></button>
+    <button class="tile bz" data-go="bzpan"><span class="art"><svg viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="40" r="34"/><path d="M40 6a17 17 0 0 1 0 34a17 17 0 0 0 0 34a34 34 0 0 1 0-68z" fill="#fff" stroke="none"/><circle cx="40" cy="23" r="4.5" fill="#cf5134" stroke="none"/><circle cx="40" cy="57" r="4.5" fill="#fff" stroke="none"/><circle cx="40" cy="40" r="38" opacity=".35" stroke-dasharray="2 5"/></svg></span><span class="lb"><b>八字排盤</b><small>四柱、十神、大運</small></span></button>
+    <button class="tile zwl" data-go="zwles"><span class="art"><svg viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M40 16L8 32l32 16 32-16z" fill="rgba(255,255,255,.28)"/><path d="M20 39v15c5 6 13 9 20 9s15-3 20-9V39"/><path d="M72 32v20"/><circle cx="72" cy="56" r="3" fill="#fff" stroke="none"/></svg></span><span class="lb"><b>紫微課程</b><small id="zwNext"></small></span></button>
+    <button class="tile bzl" data-go="bzles"><span class="art"><svg viewBox="0 0 80 80" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22h40a6 6 0 0 1 6 6v30H24a6 6 0 0 1-6-6z" fill="rgba(255,255,255,.28)"/><path d="M18 22a6 6 0 0 0-6 6v4h6"/><path d="M64 58a6 6 0 0 0 6-6v-4h-6"/><path d="M28 32h26M28 40h26M28 48h16"/></svg></span><span class="lb"><b>八字課程</b><small id="bzNext"></small></span></button>
+  </div>
+  <div class="mini" id="mini">
+    <button data-go="zwcha"><span class="rd"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#5a45b5"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="#e6defa"/></svg></span>紫微速查</button>
+    <button data-go="bzcha"><span class="rd"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#c0442e"><path d="M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.2 2-4 .2 1.6 1 2.4 1.6 2.4C11 9 10.5 6 12 3z" fill="#fbe1d8"/></svg></span>八字速查</button>
+    <a href="https://kevin87265-pixel.github.io/mingli-dojo/" target="_blank" rel="noopener"><span class="rd"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke="#43378f"><path d="M3 9l9-5 9 5" fill="#e6defa"/><path d="M5 9h14M6 9v9M18 9v9M10 9v9M14 9v9M4 20h16"/></svg></span>命理道場</a>
+  </div>
+  <button class="today" id="todayBtn"><span class="gz" id="tGz"></span><span class="tx" id="tSay">點這裡選你的日主</span><em>›</em></button>
+</section>
+<div class="sheet" id="sheet"><div>
+  <h2>今天的干支</h2>
+  <div class="pillars" id="pillars"></div>
+  <p id="jqSay"></p>
+  <h3>你的日主</h3>
+  <div class="gans" id="gans"></div>
+  <div class="row"><button id="fxBtn">飄落特效：開</button><button class="pri" id="shClose">關閉</button></div>
+</div></div>
+
+<!-- ============ 學與教 ============ -->
+<style>
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 12px;background:#e4e7ee;border-radius:999px;padding:4px}
+.pick button{border:0;background:none;border-radius:999px;padding:9px;font-size:17.5px;font-weight:800;color:var(--ink2)}
+.pick button[data-a="zw"].on{background:#fff;color:var(--zw);box-shadow:0 2px 8px rgba(20,24,32,.12)}
+.pick button[data-a="bz"].on{background:#fff;color:var(--bz);box-shadow:0 2px 8px rgba(20,24,32,.12)}
+.start{border-left:6px solid var(--main)}
+.start ol{margin:0;padding-left:22px}.start li{margin:4px 0}
+.les{background:var(--card);border-radius:18px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,24,32,.05);overflow:hidden}
+.les>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:13px 14px}
+.les .n{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;display:grid;place-items:center}
+.zw .les .n{background:var(--zw)}.bz .les .n{background:var(--bz)}
+.les h3{flex:1;min-width:0;margin:0;font-size:18.5px;font-weight:800;line-height:1.35}
+.les .tick{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;color:transparent}
+.les.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.les .body{display:none;padding:0 14px 14px}
+.les.open .body{display:block}
+.les h4{margin:12px 0 4px;font-size:15.5px;color:var(--ink2);font-weight:800}
+.les ul{margin:0;padding-left:20px}.les li{margin:2px 0}
+.les p{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{border:0;border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px;background:var(--main);color:#fff}
+.btns button.book{background:#fff;color:var(--main);border:2px solid var(--main)}
+.btns button.fin{background:var(--ok)}
+.les.done .btns button.fin{background:#fff;color:var(--ok);border:2px solid var(--ok)}
+#prog{font-size:15px;color:var(--ink2);margin:0 2px 10px}
+</style>
+<section class="view" id="v-learn">
+  <div class="pick p3" id="artPick"><button data-a="zw" class="on">紫微斗數</button><button data-a="bz">八字</button><button data-a="sz">實戰</button></div>
+  <div class="card start" id="startCard">
+    <h2>要教課，照這個順序</h2>
+    <ol>
+      <li>第一堂先讓每個人排出自己的盤，再開始講。</li>
+      <li>一堂教一課，照下面的號碼走，不要跳。</li>
+      <li>學生問「為什麼」，就點那一課的「查古書」，直接看出處。</li>
+    </ol>
+  </div>
+  <div id="prog"></div>
+  <div id="lessons"></div>
+</section>
+
+<!-- ============ 工具 ============ -->
+<style>
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 10px;background:#e4e7ee;border-radius:16px;padding:4px}
+.tools button{border:0;background:none;border-radius:12px;padding:9px 2px;font-size:15px;font-weight:800;color:var(--ink2);line-height:1.25}
+.tools button.on{background:#fff;color:var(--main);box-shadow:0 2px 8px rgba(20,24,32,.12)}
+#toolFrame{display:none;width:100%;height:calc(100dvh - 170px);min-height:520px;border:0;border-radius:18px;background:#fff;box-shadow:0 6px 18px rgba(20,24,32,.06)}
+.frm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.frm label{font-size:14.5px;color:var(--ink2);font-weight:700}
+.frm input{display:block;width:100%;font:inherit;font-size:19px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);margin-top:2px}
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sex button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px;font-weight:800;font-size:17px}
+.sex button.on{background:var(--main-soft);border-color:var(--main)}
+.run{width:100%;margin-top:10px;border:0;background:var(--main);color:#fff;border-radius:14px;padding:12px;font-weight:800;font-size:18px}
+.bz4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:rtl;margin-top:6px}
+.bz4 .pl b{font-size:34px}
+.bz4 .pl em{display:block;font-style:normal;font-size:14px;font-weight:700;color:var(--ink2);min-height:22px}
+.bz4 .hide{font-size:14px;line-height:1.5;margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px}.info div{background:#f6f2fc;border-radius:12px;padding:8px 12px}.info div:first-child{grid-column:1/-1}.info small{display:block;font-size:13px;color:var(--ink2)}.info b{font-size:18px;font-family:"Noto Serif TC","Songti TC",serif}
+.dy{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.dy div{background:#f6f7fa;border-radius:12px;text-align:center;padding:6px 2px}
+.dy b{display:block;font-size:21px;font-family:"Songti TC","Noto Serif TC",serif}
+.dy small{display:block;font-size:13px;color:var(--ink2)}
+#bzMsg{color:var(--fire);font-size:15px;min-height:22px;margin-top:6px}
+</style>
+<section class="view" id="v-tools">
+  <div class="tools" id="toolPick">
+    <button data-t="zwpan">紫微排盤</button><button data-t="bzpan">八字排盤</button>
+    <button data-t="zwcha">紫微速查</button><button data-t="bzcha">八字速查</button>
+  </div>
+  <div id="toolHint"><p class="sub" style="margin:0 2px 10px">選一個工具，就在這頁下面打開。</p>
+    <div class="tgrid">
+      <button data-t="zwpan"><b>紫微排盤</b><span>輸入生日排出命盤，可切大限、流年</span></button>
+      <button data-t="bzpan"><b>八字排盤</b><span>四柱、十神、藏干、大運一次列出</span></button>
+      <button data-t="zwcha"><b>紫微速查</b><span>主星、輔煞、四化、夾宮、格局隨手查</span></button>
+      <button data-t="bzcha"><b>八字速查</b><span>天干地支、十神、刑沖合害、神煞</span></button>
+    </div></div>
+  <iframe id="toolFrame" title="工具"></iframe>
+  <div id="bzpan" style="display:none">
+    <div class="card">
+      <h2>八字排盤</h2>
+      <div class="frm">
+        <div><label for="by">西元年</label><input id="by" type="text" autocomplete="off"></div>
+        <div><label for="bm">月</label><input id="bm" type="text" autocomplete="off"></div>
+        <div><label for="bd">日</label><input id="bd" type="text" autocomplete="off"></div>
+        <div><label for="bh">時（0–23）</label><input id="bh" type="text" autocomplete="off"></div>
+        <div><label for="bi">分</label><input id="bi" type="text" autocomplete="off"></div>
+      </div>
+      <div class="sex" id="sex"><button data-s="1" class="on">男</button><button data-s="0">女</button></div>
+      <button class="run" id="bzRun">排盤</button>
+      <div id="bzMsg"></div>
+    </div>
+    <div id="bzOut"></div>
+  </div>
+</section>
+
+<!-- ============ 古籍 ============ -->
+<style>
+.srch{display:flex;align-items:center;gap:8px;margin-top:14px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 5px 5px 16px;box-shadow:0 2px 10px rgba(20,24,32,.05)}
+.srch:focus-within{border-color:var(--main)}
+.srch .ic{color:var(--main)}
+.srch input{flex:1;min-width:0;font:inherit;font-size:17.5px;border:0;outline:0;padding:8px 0;background:none;color:var(--ink)}
+.srch button{flex:none;border:0;background:var(--main);color:#fff;font-weight:800;border-radius:999px;padding:9px 18px;font-size:16px}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.books button{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;text-align:left;line-height:1.35}
+.books button b{display:block;font-size:17px}
+.books button span{font-size:13.5px;color:var(--ink2)}
+.books button.on{border-color:var(--main);background:var(--main-soft)}
+#gjOut{scroll-margin-top:12px}
+#gjMsg{color:var(--ink2);font-size:15px;margin:6px 2px;min-height:22px}
+.hit,.chap{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,24,32,.05)}
+.hit b,.chap b{display:block;font-size:16.5px}
+.hit small{display:block;color:var(--ink2);font-size:13.5px}
+.hit span{display:block;font-size:15.5px;line-height:1.55;margin-top:2px}
+mark{background:#ffe08a;color:inherit;border-radius:3px;padding:0 1px}
+.reader{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 18px rgba(20,24,32,.06)}
+.reader .top{display:flex;gap:8px;flex-wrap:wrap}
+.reader .back{border:2px solid var(--main);background:#fff;color:var(--main);border-radius:12px;padding:7px 14px;font-weight:700;font-size:16px}
+.reader .back.fill{background:var(--main);color:#fff}
+.reader h2{font-size:21px;margin:12px 0 0;font-weight:800}
+.reader .src{color:var(--ink2);font-size:14.5px;margin:0 0 6px}
+.reader h4{font-size:17px;margin:18px 0 6px;color:var(--main);font-weight:800;border-left:5px solid var(--main);padding-left:8px}
+.reader .orig{font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-size:18.5px;line-height:1.95;white-space:pre-wrap}
+.reader dl{margin:0}.reader dt{font-weight:700;margin-top:6px}.reader dd{margin:0 0 4px;color:#333a47;font-size:16px}
+.reader ul{margin:0;padding-left:20px}.reader li{margin:4px 0;font-size:16px}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.nav2 button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px;font-weight:700;font-size:16px}
+.nav2 button:disabled{opacity:.35}
+</style>
+<section class="view" id="v-classics">
+  <div class="srch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="kw" type="text" placeholder="例如：化忌、調候" autocomplete="off"><button id="go">搜尋</button></div>
+  <div class="chips" id="chips"></div>
+  <div class="books" id="books"></div>
+  <div id="gjMsg">選一本書看目錄，或直接搜尋九本書的全文。</div>
+  <div id="gjOut"></div>
+</section>
+
+<!-- ============ 定案 ============ -->
+<style>
+.note{background:var(--main-soft);border-radius:14px;padding:12px 14px;font-size:16px;margin:14px 0 12px}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.bar button{border:0;border-radius:14px;padding:12px 6px;font-weight:800;font-size:17px;background:var(--main);color:#fff}
+.bar button.ghost{background:var(--card);color:var(--main);border:2px solid var(--main)}
+#saveMsg{min-height:24px;font-size:15px;color:var(--ink2);margin:0 2px 8px}
+.grp{font-size:19px;font-weight:800;margin:18px 2px 8px}
+.grp.zw{color:var(--zw)}.grp.bz{color:var(--bz)}.grp.all{color:var(--main)}
+.q{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,24,32,.05)}
+.q h3{margin:0 0 2px;font-size:18px;font-weight:800}
+.q p{margin:0 0 8px;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:16.5px;line-height:1.45}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.opt .tx{flex:1;min-width:0}
+.opt em{flex:none;font-style:normal;font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:1px 8px}
+.opt.on{border-color:var(--main);background:var(--main-soft);font-weight:700}
+.opt.on .dot{border-color:var(--main);background:radial-gradient(circle,var(--main) 0 45%,#fff 50%)}
+details.done{background:var(--card);border-radius:18px;padding:14px;margin-top:16px}
+details.done summary{font-weight:800;font-size:17px;cursor:pointer}
+details.done ul{margin:8px 0 0;padding-left:20px;font-size:16px}
+</style>
+<section class="view" id="v-decide">
+  <div class="note">同一件事，以前各版本寫法不一樣。每題點一個，之後所有課文、題目、排盤都照這裡。</div>
+  <div class="bar"><button id="allRec">全部照建議</button><button class="ghost" id="copyAns">複製我的決定</button></div>
+  <div id="saveMsg"></div>
+  <div id="qs"></div>
+  <details class="done"><summary>已經定好的（不用再選）</summary>
+    <ul>
+      <li>紫微走三合派，不用宮干飛化。</li>
+      <li>紫微晚上 11 點後出生，算隔天。</li>
+      <li>流月從流年宮起第一個月。</li>
+      <li>八字四柱由右到左排：年、月、日、時。</li>
+      <li>課文只寫規則，不放現代老師的名字和看法，古書書名和出處保留。</li>
+    </ul>
+  </details>
+</section>
+
+</div>
+
+<!-- ============ 底部選單 ============ -->
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.nav div{pointer-events:auto;max-width:700px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 8px 28px rgba(20,24,32,.14)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;border-radius:16px;padding:6px 0 5px;font-size:12.5px;font-weight:800;color:#8a92a1}
+.nav button .ic{width:23px;height:23px}
+.nav button.on{background:var(--main-soft);color:var(--main)}
+</style>
+<nav class="nav"><div id="tabs">
+  <button data-v="home" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><span>今日</span></button>
+  <button data-v="learn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4z"/><path d="M20 5h-3a3 3 0 0 0-3 3"/><path d="M14 19a2 2 0 0 1 2-2h4V5"/></svg><span>學與教</span></button>
+  <button data-v="tools"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span>工具</span></button>
+  <button data-v="classics"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h4"/></svg><span>古籍</span></button>
+  <button data-v="decide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg><span>定案</span></button>
+</div></nav>
+
+<style id="gptTheme">
+:root{--bg:#f5f1fa;--ink:#2a2550;--ink2:#6b6690;--line:#e2dcef;--main:#43378f;--main-soft:#ebe6f8;--zw:#5a45b5;--bz:#c0442e;--gold:#c9a45c;--cream:#fffaf2}
+html{background:#f5f1fa}
+body{background:linear-gradient(180deg,#efe9fa 0,#f6f2fb 260px,#fbf8f3 100%) fixed;color:var(--ink)}
+.mist{position:fixed;left:0;right:0;top:0;height:230px;z-index:0;pointer-events:none;opacity:.9}
+.mist svg{width:100%;height:100%;display:block}
+.wrap{position:relative}
+h1,h2,h3,.serif,.hello,.tile b,.les h3,.reader h2,.books b,.grp,.card>h2{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.card,.les,.q,.reader,.hit,.chap{border:1px solid #ece6f6;box-shadow:0 2px 4px rgba(67,55,143,.04),0 10px 24px rgba(67,55,143,.07)}
+
+/* 首頁 */
+.strip{justify-content:center;gap:10px;color:var(--ink2)}
+.strip::before,.strip::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#c9bfe6)}
+.strip::after{transform:scaleX(-1)}
+.strip .jq{background:none;padding:0;color:var(--ink2);font-weight:600;font-size:14.5px}
+.strip #hDate::after{content:"・"}
+.strip{gap:0}.strip::before{margin-right:10px}.strip::after{margin-left:10px}
+.hello{text-align:center;font-size:30px;color:#3a2f86;letter-spacing:.12em;text-shadow:0 2px 0 #fff}
+.find{background:var(--cream);border:1px solid #e6dcc8;box-shadow:0 4px 14px rgba(67,55,143,.08)}
+.tile{position:relative;align-items:center;justify-content:flex-end;text-align:center;border-radius:24px;padding:12px 10px 14px;box-shadow:0 10px 22px rgba(67,55,143,.18),inset 0 0 0 1.5px rgba(255,255,255,.35),inset 0 0 0 4px rgba(255,255,255,.08)}
+.tile .art{position:absolute;left:0;right:0;top:8%;height:52%;display:grid;place-items:center;pointer-events:none}
+.tile .art svg{height:100%;max-height:96px;width:auto;opacity:.95}
+.tile .lb{position:relative;display:block;width:100%}
+.tile b{font-size:21px;letter-spacing:.08em}
+.tile b::after{content:" ›";font-family:sans-serif;font-weight:400;opacity:.8}
+.tile small{color:rgba(255,255,255,.88)!important}
+.tile.zw,.tile.zwl{background:radial-gradient(120% 90% at 50% 0,#8f7be0 0,#5f49c0 55%,#43348f 100%);color:#fff;border:0}
+.tile.bz,.tile.bzl{background:radial-gradient(120% 90% at 50% 0,#ef8a6a 0,#cf5134 55%,#a5351f 100%);color:#fff;border:0}
+.mini{gap:6px;justify-items:center}
+.mini button,.mini a{flex-direction:column;gap:4px;border:0;background:none;padding:0;font-size:14px;color:var(--ink)}
+.mini .rd{width:54px;height:54px;border-radius:50%;background:var(--cream);border:1px solid #e6dcc8;display:grid;place-items:center;box-shadow:0 5px 12px rgba(67,55,143,.12)}
+.mini .rd svg{width:26px;height:26px}
+.today{border-radius:999px;background:var(--cream);border:1px solid #e6dcc8;padding:9px 16px;box-shadow:0 4px 14px rgba(67,55,143,.08)}
+.today em{color:var(--ink2);font-size:20px;font-weight:400}
+@media (max-height:720px){.tile{flex-direction:row;justify-content:flex-start;text-align:left;padding:10px 12px}.tile .art{position:static;height:44px;width:44px;flex:none}.tile .art svg{max-height:44px}.tile .lb{width:auto;flex:1;min-width:0}.mini .rd{width:44px;height:44px}}
+@media (max-height:600px){.mini .rd{display:none}.mini button,.mini a{background:var(--cream);border:1px solid #e6dcc8;border-radius:999px;padding:7px 4px}}
+
+.tile{background-size:cover!important;background-position:center top!important}
+.tile[data-go="zwpan"]{background-image:linear-gradient(180deg,rgba(60,40,140,0) 45%,rgba(60,40,140,.78) 100%),url(art/zwpan.jpg)!important}
+.tile[data-go="bzpan"]{background-image:linear-gradient(180deg,rgba(150,40,25,0) 45%,rgba(150,40,25,.8) 100%),url(art/bzpan.jpg)!important}
+.tile[data-go="zwles"]{background-image:linear-gradient(180deg,rgba(60,40,140,0) 45%,rgba(60,40,140,.78) 100%),url(art/zwles.jpg)!important}
+.tile[data-go="bzles"]{background-image:linear-gradient(180deg,rgba(150,40,25,0) 45%,rgba(150,40,25,.8) 100%),url(art/bzles.jpg)!important}
+.tile .art{display:none}
+.tile b,.tile small{text-shadow:0 1px 3px rgba(30,15,60,.55)}
+@media (max-height:720px){.tile{justify-content:flex-end!important;flex-direction:column!important;align-items:center!important;text-align:center!important;background-position:center 30%!important}.tile .lb{width:100%!important;flex:none!important}}
+.bk{width:72%!important;aspect-ratio:340/469!important;background:var(--img) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;container-type:inline-size;filter:drop-shadow(3px 5px 6px rgba(40,30,90,.28))}
+.bk::before,.bk::after{display:none!important}
+.bk i{top:9%!important;right:9.5%!important;width:17%;height:40%;max-height:none!important;background:none!important;border:0!important;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:11cqw!important;line-height:1.18!important;letter-spacing:.04em!important;color:#4a3320!important}
+/* 底部選單 */
+.nav div{border:1px solid #ece6f6;border-radius:26px;box-shadow:0 10px 30px rgba(67,55,143,.18)}
+.nav button{color:#8d88a8}
+.nav button.on{background:none;color:var(--main)}
+.nav button.on .ic{fill:var(--main-soft)}
+.nav button.on span{position:relative}
+.nav button.on span::after{content:"";position:absolute;left:25%;right:25%;bottom:-4px;height:3px;border-radius:3px;background:var(--main)}
+
+/* 切換、搜尋 */
+.pick{background:#fff;border:1px solid #e2dcef;box-shadow:0 4px 12px rgba(67,55,143,.06)}
+.pick button[data-a="zw"].on{background:linear-gradient(180deg,#6c58c8,#4c3ba2);color:#fff;box-shadow:0 4px 10px rgba(76,59,162,.35)}
+.pick button[data-a="bz"].on{background:linear-gradient(180deg,#d65f41,#b03d25);color:#fff;box-shadow:0 4px 10px rgba(176,61,37,.35)}
+.tools{background:#fff;border:1px solid #e2dcef}
+.tools button.on{background:linear-gradient(180deg,#6c58c8,#4c3ba2);color:#fff}
+.srch{background:var(--cream);border:1px solid #e6dcc8}
+.srch button,.run,.btns button,.bar button,.item a.go{background:linear-gradient(180deg,#6c58c8,#4c3ba2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chips button{border:1px solid #e2dcef;background:#fff;border-radius:999px;padding:4px 12px;font-size:14.5px;font-weight:700;color:var(--main)}
+
+/* 課程 */
+.les{border-radius:20px}
+.les .n{background:radial-gradient(circle at 35% 30%,#8f7be0,#4c3ba2)!important;box-shadow:0 0 0 3px #ebe6f8;font-family:"Noto Serif TC",serif}
+.bz .les .n{background:radial-gradient(circle at 35% 30%,#ef8a6a,#a5351f)!important;box-shadow:0 0 0 3px #fae6df}
+.les.open{background:linear-gradient(180deg,#f3effc,#fff 120px);border-color:#cfc4ee}
+.bz .les.open{background:linear-gradient(180deg,#fdf0eb,#fff 120px);border-color:#f0cdbf}
+.les h4{color:var(--main)}
+.bz .les h4{color:var(--bz)}
+.les h4::before{content:"◆ ";font-size:11px;vertical-align:2px}
+.btns button.book{background:#fff;border:1.5px solid #cfc4ee;color:var(--main)}
+.btns button.fin{background:linear-gradient(180deg,#3d9a66,#1f6b3f)}
+.start{border-left:0;background:var(--cream);border:1px solid #e6dcc8}
+
+/* 古籍書卡 */
+.books{gap:12px}
+.books button{background:var(--cream);border:1px solid #ece2cf;border-radius:18px;padding:14px 8px 10px;text-align:center;box-shadow:0 6px 16px rgba(67,55,143,.08)}
+.books button.on{border-color:var(--main);background:#f3effc;box-shadow:0 0 0 2px var(--main)}
+.bk{position:relative;display:block;width:66%;aspect-ratio:3/4;margin:0 auto 10px;border-radius:3px 9px 9px 3px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:inset 7px 0 0 rgba(0,0,0,.18),inset 9px 0 0 rgba(255,255,255,.18),4px 6px 12px rgba(40,30,90,.28);overflow:hidden}
+.bk::before{content:"";position:absolute;inset:6px 6px 6px 14px;border:1px solid rgba(255,235,190,.55);border-radius:2px 6px 6px 2px}
+.bk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:radial-gradient(circle at 20% 120%,rgba(255,255,255,.22) 0 34%,transparent 35%),radial-gradient(circle at 60% 130%,rgba(255,255,255,.16) 0 40%,transparent 41%),radial-gradient(circle at 95% 115%,rgba(255,255,255,.2) 0 30%,transparent 31%)}
+.bk i{position:absolute;z-index:1;top:11%;right:15%;max-height:76%;writing-mode:vertical-rl;font-style:normal;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;font-size:14px;line-height:1.5;letter-spacing:.12em;color:#3a2f55;background:#fff8ea;border:1px solid #d9c394;padding:6px 2px;border-radius:2px}
+.books b{font-size:16px}
+
+.quiz{background:#fffaf2;border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 14px}
+.quiz .qn{font-size:13.5px;color:var(--ink2);font-weight:700;margin:0}
+.quiz .qq{font-weight:800;font-size:17.5px;margin:2px 0 4px;line-height:1.5}
+.quiz .res{margin:10px 0 8px;font-weight:800;font-size:16.5px}
+.quiz .res.ok{color:var(--ok)}.quiz .res.no{color:#b23a22}
+.quiz .last{margin:0 0 8px;font-size:15px;color:var(--ink2)}
+.quiz .opt.right{border-color:var(--ok);background:var(--ok-soft);font-weight:700}
+.quiz .opt.wrong{border-color:#c0442e;background:#fbeae6}
+.quiz .opt[disabled]{opacity:1;color:var(--ink)}
+.quiz .btns{margin-top:10px}
+
+.kb{margin:4px 0 6px;border:1.5px solid var(--line);border-radius:14px;background:#f8f5fd;overflow:hidden}
+.kb summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:800;font-size:16.5px;color:var(--main);display:flex;align-items:center;gap:8px}
+.kb summary::-webkit-details-marker{display:none}
+.kb summary::after{content:"展開";margin-left:auto;font-size:13.5px;font-weight:700;color:var(--ink2);border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;background:#fff}
+.kb[open] summary::after{content:"收起"}
+.kb summary{flex-wrap:wrap;row-gap:0}
+.kb summary::after{white-space:nowrap}
+.kb summary small{order:3;flex-basis:100%;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.kb ul{margin:0;padding:0 12px 12px;list-style:none}
+.kb li{margin:8px 0 0;padding:9px 12px 10px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px}
+.kb .ld{display:block;font-size:17.5px;font-weight:800;color:var(--main);margin-bottom:2px;font-family:"Noto Serif TC","Songti TC",serif}
+.kb .s1{display:block;font-size:16.5px;line-height:1.65;color:var(--ink);font-weight:600}
+.kb .s2{display:block;font-size:15px;line-height:1.65;color:var(--ink2);margin-top:4px}
+.kb .tg{font-style:normal;font-size:13px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:5px}
+.kb .tg.g{color:var(--ok);background:var(--ok-soft)}
+.kb .tg.r{color:#b23a22;background:#fbeae6}
+
+.picgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.picgrid .chap{margin:0}
+@media(min-width:900px){.picgrid{grid-template-columns:repeat(4,1fr)}}
+.chap.pic{display:block;text-align:left;padding:8px 10px}
+.chap.pic .th{display:block;width:100%;aspect-ratio:440/62;border-radius:8px;border:1px solid var(--line);background-color:#ddd;background-repeat:no-repeat}
+.chap.pic b{display:block;margin-top:5px;font-size:14.5px;color:var(--ink2);font-weight:700}
+.scan{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#ddd}
+.scan img{display:block;width:100%;height:auto}
+.scan.big{overflow:auto;-webkit-overflow-scrolling:touch;max-height:78vh}
+.scan.big img{width:230%;max-width:none}
+
+.pick.p3{grid-template-columns:1fr 1fr 1fr}
+.pick button[data-a="sz"].on{background:linear-gradient(180deg,#2f8f6f,#1f6b50);color:#fff;box-shadow:0 4px 10px rgba(31,107,80,.35)}
+.cz{background:var(--card);border:1.5px solid var(--line);border-radius:18px;margin:0 0 10px;overflow:hidden}
+.cz>button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:13px 14px}
+.cz .lv{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:#2f8f6f}
+.cz .lv.B{background:#4c3ba2}.cz .lv.A{background:#b03d25}.cz .lv.S{background:#b8862b}
+.cz h3{flex:1;min-width:0;margin:0;font-size:18px;font-weight:800;line-height:1.35}
+.cz h3 small{display:block;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.cz>button .ok{flex:none;font-size:13.5px;font-weight:800;color:var(--ok);background:var(--ok-soft);border-radius:999px;padding:2px 10px}
+.cz .in{display:none;padding:0 14px 14px}
+.cz.open .in{display:block}
+.cz .sit{margin:0 0 10px;background:#f6f2fc;border-radius:12px;padding:10px 12px;font-size:16.5px;line-height:1.7}
+.pz{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:14px 0 10px}
+.pz h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.pz h4{margin:12px 0 4px;font-size:15.5px;color:var(--ink2);font-weight:800}
+.pz p{margin:0 0 6px;font-size:15.5px;color:var(--ink2);line-height:1.6}
+.pz ol{margin:0;padding-left:24px;font-size:16px;line-height:1.75}
+.pz textarea{display:block;width:100%;min-height:150px;font:inherit;font-size:17px;line-height:1.7;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+.pz .warn{margin:8px 0 0;font-size:15.5px;font-weight:700;color:#b23a22;min-height:24px}
+.pz .warn.fine{color:var(--ok)}
+.pz label{display:flex;align-items:flex-start;gap:8px;font-size:16px;line-height:1.5;margin:6px 0}
+.pz label input{flex:none;width:20px;height:20px;margin-top:2px}
+
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.tgrid button{display:block;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px 14px 13px;box-shadow:0 4px 12px rgba(67,55,143,.06)}
+.tgrid b{display:block;font-family:"Noto Serif TC","Songti TC",serif;font-size:19px;font-weight:800;color:var(--main);margin-bottom:4px}
+.tgrid span{display:block;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.reader .orig{white-space:normal}
+.reader .orig p{margin:0 0 .85em}
+.reader .plain p{margin:0 0 .5em;font-size:16.5px;line-height:1.75;color:var(--ink2)}
+.reader .plain p.p1{font-size:17.5px;font-weight:700;color:var(--ink)}
+.les .goal,.les .tip{border-radius:12px;padding:9px 12px 10px;margin:12px 0 0}
+.les .goal{background:var(--ok-soft);border-left:4px solid var(--ok)}
+.les .tip{background:#fff7e8;border-left:4px solid #c9a45c}
+.les .goal b,.les .tip b{display:block;font-size:14.5px;font-weight:800;margin-bottom:2px}
+.les .goal b{color:var(--ok)}.les .tip b{color:#8a6a1f}
+.les .goal p,.les .tip p{margin:0;font-size:16.5px;line-height:1.65}
+.les .body>ul{margin:4px 0 0;padding-left:22px}
+.les .body>ul>li{font-size:17px;font-weight:600;line-height:1.7}
+.pz h4{color:var(--main);border-left:4px solid var(--main);padding-left:8px;font-size:16.5px;margin:16px 0 8px}
+.pz ol{list-style:none;padding:0;counter-reset:st;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pz ol li{counter-increment:st;background:#f6f2fc;border-radius:10px;padding:7px 10px 7px 38px;position:relative;font-size:15.5px;line-height:1.45;font-weight:600}
+.pz ol li::before{content:counter(st);position:absolute;left:8px;top:7px;width:22px;height:22px;border-radius:50%;background:var(--main);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.pz ol li:last-child{grid-column:1/-1}
+
+body.pub #tabs button[data-v="decide"]{display:none}
+body.pub .nav div{grid-template-columns:repeat(4,1fr)}
+</style>
+<script src="lib/lunar.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const num=s=>{const t=String(s||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();return /^\d+$/.test(t)?parseInt(t,10):NaN;};
+
+/* ---------- 分頁 ---------- */
+const VIEWS=['home','learn','tools','classics','decide'];
+let curView='home';
+function show(v,keep){ if(!VIEWS.includes(v))v='home'; if(v==='decide'&&ls.get('zb_admin')!=='1')v='home'; curView=v;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  if(location.hash.slice(1)!==v){ try{history.replaceState(null,'','#'+v);}catch(e){} }
+  if(!keep)window.scrollTo(0,0);
+  document.body.classList.toggle('home',v==='home');
+  if(v==='home'){drawHome();fxStart();}else fxStop();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){backTo=null;show(b.dataset.v);}});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==curView)show(v);});
+
+/* ---------- 干支五行 ---------- */
+const GAN='甲乙丙丁戊己庚辛壬癸', ZHI='子丑寅卯辰巳午未申酉戌亥';
+const WX5=['木','火','土','金','水'];
+const ganWx=g=>WX5[GAN.indexOf(g)>>1];
+const zhiWx=z=>'水土木木土火火土金金土水'[ZHI.indexOf(z)];
+const HIDE={子:'癸',丑:'己癸辛',寅:'甲丙戊',卯:'乙',辰:'戊乙癸',巳:'丙庚戊',午:'丁己',未:'己丁乙',申:'庚壬戊',酉:'辛',戌:'戊辛丁',亥:'壬甲'};
+const TEN=[['比肩','劫財'],['食神','傷官'],['偏財','正財'],['七殺','正官'],['偏印','正印']];
+function tenGod(dg,g){const a=GAN.indexOf(dg),b=GAN.indexOf(g);const rel=((b>>1)-(a>>1)+5)%5;return TEN[rel][(a%2)===(b%2)?0:1];}
+const TENSAY={比肩:'同伴多、想自己作主的一天。',劫財:'容易有競爭和花費，錢的事多看一眼。',食神:'適合表現、吃好一點、放鬆做事。',傷官:'點子多、話直，講話前多想一下。',偏財:'機會和交際多，適合談事情。',正財:'踏實做事有收穫，適合處理錢和帳。',七殺:'壓力和挑戰來，適合硬仗一次解決。',正官:'守規矩、扛責任的一天，適合正事。',偏印:'想得多、想獨處，適合研究和思考。',正印:'適合學習、請教人，容易有人幫忙。'};
+
+/* ---------- 節氣、節慶 ---------- */
+const JQ={'立春':['立春','春天開始，木氣初生。'],'雨水':['雨水','雨水漸多，草木萌動。'],'惊蛰':['驚蟄','春雷動，萬物醒過來。'],'春分':['春分','晝夜平分，木氣最旺。'],'清明':['清明','天清地明，掃墓踏青。'],'谷雨':['穀雨','雨生百穀，春天最後一個節氣。'],
+'立夏':['立夏','夏天開始，火氣上來。'],'小满':['小滿','麥粒漸滿，還沒全熟。'],'芒种':['芒種','有芒的穀物該種了，最忙的時候。'],'夏至':['夏至','白天最長，火氣最旺。'],'小暑':['小暑','開始熱，還沒到最熱。'],'大暑':['大暑','一年最熱，夏天最後一個節氣。'],
+'立秋':['立秋','秋天開始，金氣初生。'],'处暑':['處暑','暑氣到這裡停。'],'白露':['白露','夜涼，草上有露水。'],'秋分':['秋分','晝夜平分，金氣最旺。'],'寒露':['寒露','露水變冷，深秋了。'],'霜降':['霜降','開始結霜，秋天最後一個節氣。'],
+'立冬':['立冬','冬天開始，水氣初生。'],'小雪':['小雪','開始下雪，量還不大。'],'大雪':['大雪','雪變大，天地收藏。'],'冬至':['冬至','白天最短，一陽初生，吃湯圓。'],'小寒':['小寒','開始冷，還沒到最冷。'],'大寒':['大寒','一年最冷，冬天最後一個節氣。']};
+const FEST={'春节':'春節','元宵节':'元宵節','端午节':'端午節','七夕节':'七夕','七夕':'七夕','中元节':'中元節','中秋节':'中秋節','重阳节':'重陽節','腊八节':'臘八','除夕':'除夕','小年':'小年','元旦节':'元旦','平安夜':'平安夜','圣诞节':'聖誕節'};
+const THEME={木:['#dbf1e1','#25703f','petal'],火:['#fde0d6','#b23a1c','ember'],土:['#f5e8c8','#7d5a0c','leaf'],金:['#e6eaf0','#4d5868','leaf'],水:['#d7e6f8','#24437f','snow']};
+let FXKIND='snow', DAYGZ='';
+function sayTen(){ const g=ls.get('zb_me'); if(!DAYGZ)return;
+  document.querySelectorAll('#gans button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+  $('tGz').innerHTML=`<span class="w${ganWx(DAYGZ[0])}">${DAYGZ[0]}</span><span class="w${zhiWx(DAYGZ[1])}">${DAYGZ[1]}</span>`;
+  if(!g){$('tSay').innerHTML='<b>今天的日柱</b><br>點這裡選你的日主';return;}
+  const t=tenGod(g,DAYGZ[0]); $('tSay').innerHTML=`<b>對${g}${ganWx(g)}是${t}日</b><br>${TENSAY[t]}`; }
+function drawToday(){
+  try{
+    const now=new Date(), s=Solar.fromDate(now), l=s.getLunar(), ec=l.getEightChar();
+    const p=[['年',ec.getYear()],['月',ec.getMonth()],['日',ec.getDay()]]; DAYGZ=p[2][1];
+    const mWx=zhiWx(p[1][1][1]); const th=THEME[mWx]; FXKIND=th[2];
+    const h=document.body.style; h.setProperty('--sea1',th[0]);h.setProperty('--sea',th[1]);
+    const prev=l.getPrevJieQi(true), next=l.getNextJieQi(true);
+    const cur=JQ[prev.getName()]||[prev.getName(),''];
+    const fs=[...l.getFestivals(),...s.getFestivals()].map(f=>FEST[f]).filter(Boolean);
+    $('hDate').textContent=`${s.getMonth()} 月 ${s.getDay()} 日・農曆${l.getMonthInChinese()}月${l.getDayInChinese()}`;
+    $('hJq').textContent=(fs[0]?fs[0]+'・':'')+cur[0]+'・'+mWx+'當令';
+    const ns=next.getSolar(); const days=Math.round((new Date(ns.getYear(),ns.getMonth()-1,ns.getDay())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+    $('jqSay').textContent=`${cur[0]}：${cur[1]}下一個節氣是${(JQ[next.getName()]||[next.getName()])[0]}，還有 ${days} 天。`;
+    $('pillars').innerHTML=p.map(x=>`<div class="pl"><small>${x[0]}柱</small><b><span class="w${ganWx(x[1][0])}">${x[1][0]}</span><span class="w${zhiWx(x[1][1])}">${x[1][1]}</span></b><i><span class="w${ganWx(x[1][0])}">${ganWx(x[1][0])}</span>・<span class="w${zhiWx(x[1][1])}">${zhiWx(x[1][1])}</span></i></div>`).join('');
+    $('gans').innerHTML=[...GAN].map(g=>`<button data-g="${g}" class="w${ganWx(g)}">${g}</button>`).join('');
+    $('gans').onclick=e=>{const b=e.target.closest('button');if(b){ls.set('zb_me',b.dataset.g);sayTen();saveProg();}};
+    sayTen();
+  }catch(e){ $('hJq').textContent=''; $('tSay').textContent='今天的干支沒載入成功，其他功能不受影響。'; }
+}
+function drawHome(){ for(const a of ['zw','bz']){ const L=LES[a]; const i=L.findIndex((_,k)=>!DONE[a+k]);
+  $(a+'Next').textContent=i<0?`${L.length} 課都完成了`:`下一課：第 ${i+1} 課 ${L[i].t}`; } }
+function goHome(k){
+  if(k==='zwles'||k==='bzles'){art=k.slice(0,2);const i=LES[art].findIndex((_,n)=>!DONE[art+n]);openLes=i<0?null:i;
+    document.querySelectorAll('#artPick button').forEach(x=>x.classList.toggle('on',x.dataset.a===art));drawLessons();show('learn');
+    const el=document.querySelector('.les.open');if(el)el.scrollIntoView({block:'center'});}
+  else{show('tools');openTool(k);}
+}
+document.querySelector('.tiles').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goHome(b.dataset.go);});
+$('mini').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goHome(b.dataset.go);});
+$('homeFind').addEventListener('click',()=>{show('classics');$('kw').focus();});
+$('todayBtn').addEventListener('click',()=>$('sheet').classList.add('on'));
+$('shClose').addEventListener('click',()=>$('sheet').classList.remove('on'));
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').classList.remove('on');});
+
+/* ---------- 特效：很慢的飄落，不閃，只在首頁上緣 ---------- */
+let fxOn=ls.get('zb_fx')!=='0', fxRaf=0, fxP=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fxSize(){const c=$('fxc'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;return [r.width,r.height,d];}
+function fxStart(){ $('fxBtn').textContent='飄落特效：'+(fxOn?'開':'關'); fxStop(); if(!fxOn||reduce)return;
+  let [w,h,d]=fxSize(); if(!w)return; const ctx=$('fxc').getContext('2d'); const up=FXKIND==='ember';
+  const col={snow:['#ffffff','#a9c2e6'],petal:['#f9c6d5','#eda0b8'],ember:['#ffd0a3','#f3a374'],leaf:['#e8c77e','#c9a04e']}[FXKIND];
+  fxP=Array.from({length:9},()=>({x:Math.random()*w,y:Math.random()*h,r:1.6+Math.random()*2.2,v:.1+Math.random()*.16,s:Math.random()*6.28}));
+  let last=0;
+  const step=t=>{ fxRaf=requestAnimationFrame(step); if(t-last<40)return; last=t;
+    ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,w,h);
+    for(const p of fxP){ p.s+=.01; p.y+=up?-p.v:p.v; p.x+=Math.sin(p.s)*.15;
+      if(p.y>h+6){p.y=-6;p.x=Math.random()*w;} if(p.y<-6){p.y=h+6;p.x=Math.random()*w;}
+      ctx.globalAlpha=Math.max(0,Math.min(.8,(h-p.y)/h*1.1)); ctx.fillStyle=col[0]; ctx.strokeStyle=col[1]; ctx.lineWidth=1;
+      ctx.beginPath();
+      if(FXKIND==='snow'||FXKIND==='ember')ctx.arc(p.x,p.y,p.r,0,6.28); else ctx.ellipse(p.x,p.y,p.r*1.5,p.r*.8,p.s,0,6.28);
+      ctx.fill(); ctx.stroke(); }
+    ctx.globalAlpha=1; };
+  fxRaf=requestAnimationFrame(step);
+}
+function fxStop(){ if(fxRaf)cancelAnimationFrame(fxRaf); fxRaf=0; const c=$('fxc'); if(c.width){c.getContext('2d').clearRect(0,0,c.width,c.height);} }
+$('fxBtn').addEventListener('click',()=>{fxOn=!fxOn;ls.set('zb_fx',fxOn?'1':'0');fxStart();});
+addEventListener('resize',()=>{if(curView==='home')fxStart();});
+
+/* ---------- 課程（學與教） ---------- */
+const Z=n=>['zwqs','zwqs-'+String(n).padStart(3,'0')];
+const B=(b,n)=>[b,b+'-'+String(n).padStart(3,'0')];
+const LES={
+ zw:[
+  {t:'基礎：命盤長什麼樣',pts:['紫微是什麼、星是虛星','十二宮的順序、對宮、三方四正','排盤五步驟：命宮、五行局、紫微、主星、輔星四化'],can:'背出十二宮順序，指出任一宮的三方四正，排出自己的盤。',teach:'先排每個人的盤，講宮位時讓學生在自己盤上找。',tool:['zwpan','紫微排盤'],refs:[[...Z(57),'安身命例'],[...Z(2),'太微賦']],kw:['三方']},
+  {t:'十四主星（上）：紫微星系',pts:['紫微、天機、太陽、武曲、天同、廉貞','每顆星的性格和主管的事','廟旺是優缺點的放大器，不是吉凶'],can:'看到這六顆星，說得出兩三句性格。',teach:'一顆星配一個學生熟悉的人當例子。',tool:['zwcha','紫微速查'],refs:[[...Z(9),'紫微'],[...Z(10),'天機'],[...Z(11),'太陽'],[...Z(12),'武曲'],[...Z(13),'天同'],[...Z(14),'廉貞']]},
+  {t:'十四主星（下）：天府星系',pts:['天府、太陰、貪狼、巨門、天相、天梁、七殺、破軍','殺破狼是變動的一組','空宮借對宮只是參看'],can:'十四顆主星都能說出重點。',teach:'用學生自己的命宮主星輪流練習講。',tool:['zwcha','紫微速查'],refs:[[...Z(15),'天府'],[...Z(16),'太陰'],[...Z(17),'貪狼'],[...Z(18),'巨門'],[...Z(19),'天相'],[...Z(20),'天梁'],[...Z(21),'七殺'],[...Z(22),'破軍']]},
+  {t:'雙星組合（24 組）',pts:['兩顆主星同宮時怎麼看','二十四組雙星各一句話'],can:'看到同宮的兩顆星，不會分開各講各的。',teach:'直接查速查表的雙星表，不用背。',tool:['zwcha','紫微速查'],refs:[[...Z(99),'諸星同垣（一）'],[...Z(100),'諸星同垣（二）'],[...Z(101),'諸星同垣（三）']]},
+  {t:'六吉星',pts:['左輔右弼、文昌文曲、天魁天鉞','成對出現力量才完整','是助力，也可能變成依賴'],can:'在盤上找出六吉，說出是哪一種幫助。',teach:'讓學生數自己命宮三方四正有幾顆吉星。',tool:['zwpan','紫微排盤'],refs:[[...Z(23),'文昌'],[...Z(24),'文曲'],[...Z(26),'左輔'],[...Z(27),'右弼'],[...Z(28),'魁鉞']]},
+  {t:'六煞星',pts:['擎羊陀羅、火星鈴星、地空地劫','煞星是壓力也是動力','要看落在哪一宮、跟誰同宮'],can:'看到煞星不直接說凶，會先看宮位和主星。',teach:'提醒對客人不用嚇人的說法。',tool:['zwpan','紫微排盤'],refs:[[...Z(35),'擎羊'],[...Z(36),'陀羅'],[...Z(38),'火星'],[...Z(39),'鈴星'],[...Z(40),'四煞總論'],[...Z(41),'空劫']]},
+  {t:'其他星曜',pts:['祿存、天馬','天刑、天姚、紅鸞天喜、咸池','小星只當補充，不當主角'],can:'知道小星只加細節，不改主星的判斷。',teach:'這堂可以短，留時間複習前面。',tool:['zwcha','紫微速查'],refs:[[...Z(29),'祿存'],[...Z(30),'天馬'],[...Z(43),'天刑'],[...Z(44),'天姚'],[...Z(45),'天哭天虛']]},
+  {t:'四化：祿權科忌',pts:['四化由天干引動','祿是資源、權是掌控、科是名聲、忌是卡住的地方','十個天干的四化表'],can:'看生年天干，說出四化在哪四顆星、落哪四宮。',teach:'每人找自己的生年四化，輪流說落在哪一宮。',tool:['zwpan','紫微排盤'],refs:[[...Z(31),'化祿'],[...Z(32),'化權'],[...Z(33),'化科'],[...Z(34),'化忌']]},
+  {t:'四化三層：生年、大限、流年',pts:['大限十年一換，用大限命宮的宮干起四化','流年用當年天干','三層疊起來看哪一宮被引動'],can:'在排盤上切大限和流年，說出這一年的重點宮。',teach:'用今年的流年，全班一起看自己的盤。',tool:['zwpan','紫微排盤'],refs:[[...Z(90),'大限十年禍福'],[...Z(91),'二限太歲吉凶'],[...Z(93),'流年太歲']]},
+  {t:'夾宮',pts:['左右兩宮夾住本宮','羊陀夾忌、火鈴夾、空劫夾；日月夾、紫府夾、魁鉞夾','有些夾有條件限制'],can:'點一宮能看出有沒有被夾，是吉夾還是凶夾。',teach:'排盤點宮位就會標出夾宮，讓學生自己點。',tool:['zwpan','紫微排盤'],refs:[[...Z(95),'羊陀迭並']],kw:['夾']},
+  {t:'格局',pts:['格局是辨識線索，不是結論','吉格、凶格、變動與特殊結構','成格還要看有沒有被煞破'],can:'認得出常見格局，並說出成立條件。',teach:'第一層格局就夠，第二層留到進階班。',tool:['zwcha','紫微速查'],refs:[[...Z(46),'骨髓賦'],[...Z(53),'定富局'],[...Z(54),'定貴局'],[...Z(55),'定貧賤局'],[...Z(56),'定雜局']]},
+  {t:'補充：為什麼不用飛星和疊宮',pts:['本班是三合派：只用生年、大限、流年三層四化','不用宮干飛化、自化、疊宮','一張盤只跑一套規則，不混派'],can:'說得出本班用哪些、不用哪些，遇到別派說法不會混進來。',teach:'學生拿別的書或軟體來問時，用這一課回答，不批評別派。',tool:['zwcha','紫微速查'],refs:[[...Z(31),'化祿'],[...Z(34),'化忌'],[...Z(80),'談星要論']]},
+  {t:'實戰：看盤順序和十二宮怎麼問',pts:['本宮定調、對宮互動、夾宮、兩個三合宮、再看吉煞四化','客人問什麼就先看哪一宮','不講生死、不嚇人'],can:'拿到一張盤，照順序講出重點。',teach:'兩人一組互相看盤，老師巡堂。講義附錄的古語可以點下面的骨髓賦對照原文。',tool:['zwpan','紫微排盤'],refs:[[...Z(64),'命宮'],[...Z(70),'妻妾'],[...Z(72),'財帛'],[...Z(73),'疾厄'],[...Z(76),'官祿'],[...Z(80),'談星要論'],[...Z(46),'骨髓賦（附錄古語）']]}
+ ],
+ bz:[
+  {t:'干支、五行、陰陽',pts:['十天干、十二地支','五行生剋','旺相休囚死：同一個五行在不同季節力量不同'],can:'看到任一干支說出五行和陰陽。',teach:'用今天的干支當例子（首頁就有）。',tool:['bzcha','八字速查'],refs:[[...B('zpzq',2),'子平真詮・論十干十二支'],[...B('zpzq',3),'子平真詮・論陰陽生剋'],[...B('dts',7),'滴天髓・天干']]},
+  {t:'四柱排盤',pts:['年月日時四柱，由右到左排','立春換年、節氣換月','晚上 11 點後算隔天'],can:'看得懂排盤的每一格，知道換年換月的陷阱。',teach:'先排每個人的盤，再講每一格是什麼。',tool:['bzpan','八字排盤'],refs:[[...B('yhzp',46),'淵海子平・看命入式'],[...B('yhzp',5),'淵海子平・論月令'],[...B('mlyy',7),'命理約言・看月令法']]},
+  {t:'地支藏干和十二長生',pts:['每個地支裡藏的天干','本氣、中氣、餘氣','長生到帝旺到墓絕'],can:'默寫十二地支藏干。',teach:'藏干每堂課開頭抽考一次。',tool:['bzcha','八字速查'],refs:[[...B('yhzp',2),'淵海子平・地支暗藏'],[...B('zpzq',4),'子平真詮・論陰陽生死'],[...B('mlyy',9),'命理約言・人元司令舊例'],[...B('smth',44),'三命通會・論人元司事']]},
+  {t:'刑沖合害',pts:['天干五合','地支六合、三合、三會','六沖、刑、害'],can:'在一張盤上標出所有合和沖。',teach:'先只練沖和合，刑害後補。',tool:['bzcha','八字速查'],refs:[[...B('zpzq',5),'子平真詮・十干配合'],[...B('zpzq',6),'子平真詮・合而不合'],[...B('zpzq',8),'子平真詮・刑沖會合解法']]},
+  {t:'十神（上）：官殺、食傷',pts:['十神是日主和其他字的關係','正官與七殺','食神與傷官'],can:'任一張盤能標出這四個十神。',teach:'先講關係怎麼來，再講像什麼人。',tool:['bzpan','八字排盤'],refs:[[...B('yhzp',15),'淵海子平・正官'],[...B('yhzp',16),'淵海子平・七殺'],[...B('yhzp',13),'淵海子平・食神'],[...B('yhzp',11),'淵海子平・傷官']]},
+  {t:'十神（下）：財、印、比劫',pts:['正財與偏財','正印與偏印','比肩與劫財'],can:'任一張盤標全十神，並說出一句意思。',teach:'用學生自己的盤，找出最多的那個十神。',tool:['bzpan','八字排盤'],refs:[[...B('yhzp',14),'淵海子平・正財'],[...B('yhzp',19),'淵海子平・印綬'],[...B('yhzp',21),'淵海子平・劫財']]},
+  {t:'旺衰：身強還是身弱',pts:['得令：月令幫不幫日主','得地：地支有沒有根','得勢：天干有沒有幫手'],can:'照令、地、勢三步，寫出身強或身弱。',teach:'每盤只寫強弱兩個字，再對答案，練十盤。',tool:['bzpan','八字排盤'],refs:[[...B('zpzq',7),'子平真詮・得時不旺失時不弱'],[...B('dts',24),'滴天髓・衰旺（一）'],[...B('dts',25),'滴天髓・衰旺（二）']]},
+  {t:'用神：扶抑、通關、調候',pts:['身弱要扶、身強要抑','兩邊對打取中間的通關','冬夏出生先看寒暖'],can:'判完強弱後，說出用神和忌神。',teach:'冬天、夏天生的盤各挑一張講調候。',tool:['bzpan','八字排盤'],refs:[[...B('dts',28),'滴天髓・通關'],[...B('dts',39),'滴天髓・寒暖'],[...B('qtbj',2),'窮通寶鑑・論木'],[...B('zpzq',15),'子平真詮・配氣候得失'],[...B('mlyy',5),'命理約言・看用神法']]},
+  {t:'格局：月令取格',pts:['從月令取格','成格、敗格、有救','四吉神順用、四凶神逆用'],can:'說出一張盤是什麼格，成還是敗。',teach:'先教判斷的順序，不用背全部變化。',tool:['bzpan','八字排盤'],refs:[[...B('zpzq',9),'子平真詮・論用神'],[...B('zpzq',10),'子平真詮・成敗救應'],[...B('zpzq',16),'子平真詮・相神緊要'],[...B('dts',18),'滴天髓・八格']]},
+  {t:'大運和流年',pts:['大運從月柱排，陽男陰女順排','先命、後運、再流年；大運干支十年一起看','流年沖合原局就是引動'],can:'排出大運，說出現在走哪一步運、是好是壞。',teach:'用今年的流年，全班看自己的盤。',tool:['bzpan','八字排盤'],refs:[[...B('zpzq',26),'子平真詮・論行運'],[...B('zpzq',27),'子平真詮・行運成格變格'],[...B('yhzp',8),'淵海子平・論大運'],[...B('mlyy',13),'命理約言・看運法']]},
+  {t:'各格細論',pts:['正官格、七殺格','財格、印格','食神格、傷官格'],can:'每個格說得出喜什麼、忌什麼。',teach:'一堂講兩個格，各配兩個命例。',tool:['bzpan','八字排盤'],refs:[[...B('zpzq',32),'子平真詮・正官'],[...B('zpzq',40),'子平真詮・偏官'],[...B('zpzq',34),'子平真詮・財'],[...B('zpzq',36),'子平真詮・印綬'],[...B('zpzq',38),'子平真詮・食神'],[...B('zpzq',42),'子平真詮・傷官']]}
+ ]};
+const QZ={"zw":[[["命宮的對宮是哪一宮？","遷移宮","財帛宮","官祿宮"],["命宮的三方四正是哪四宮？","命宮、財帛、官祿、遷移","命宮、兄弟、夫妻、子女","命宮、福德、田宅、父母"],["十二宮從命宮開始，下一宮是？","兄弟宮","父母宮","夫妻宮"],["官祿宮的對宮是哪一宮？","夫妻宮","財帛宮","田宅宮"],["流年看的是什麼？","當年的外在環境","這十年的方向","一輩子的底色"],["身宮代表什麼？","後天的人生重心","前世的業力","父母的狀況"],["水二局的人幾歲起大限？","虛歲 2 歲","虛歲 6 歲","虛歲 10 歲"],["陽男陰女的大限怎麼走？","順行","逆行","不動"],["午宮在命盤上的位置是？","正上方","正下方","左上角"],["「辰戌丑未」合稱？","四墓庫","四生","四敗"],["兩人生辰不同，盤面地支排列會不同嗎？","不會，永遠固定","會，依生年變","依性別而定"],["寅宮的三合宮是哪兩宮？","午、戌","申、巳","子、辰"],["命宮在寅，夫妻宮在？","子","辰","申"],["財帛宮的對宮是？","福德","官祿","田宅"],["十二宮的排列方向？","從命宮起依地支逆行","從寅宮固定起排","依生年干決定"],["夫妻宮的對宮是官祿宮，實務上代表？","感情與事業狀態互相牽動","配偶決定你的工作","兩宮不必合看"],["定命宮從哪一宮起正月？","寅宮","子宮","命宮"],["數到生月後，起子時往哪個方向數到生時？","逆數","順數","看性別"],["身宮不可能落在下列哪一宮？","兄弟","夫妻","官祿"],["某人生於晚上 23:30，依本課規則應算？","隔天子時","當天子時","前一天亥時"],["五行局是由什麼決定的？","命宮干支納音","生年干支納音","日主五行"],["火六局的人，第一個大限從幾歲起？","6歲","1歲","10歲"],["生日18、金四局，紫微定位第一步是？","18÷4＝4餘2","18×4","4÷18"],["紫微在申宮時，天府在？","申","寅","子"],["三方四正包含幾個宮位？","四個","三個","六個"],["命宮在寅，對宮是？","申","午","戌"],["本課的閱讀順序是？","本宮定調→對宮互動→夾→三合宮補充→吉煞四化與歲運","四宮權重相同","三合宮先看"],["空宮借對宮主星來看，正確態度是？","僅供參看，以整體結構為準","等同本宮坐該星","空宮不必論"]],[["哪一顆不屬於紫微星系？","天府","天機","廉貞"],["武曲主管的事最接近哪一種？","錢財和執行","口舌是非","桃花人緣"],["「廟旺」是在看什麼？","星的發揮狀態，不是吉凶","這個宮一定吉","這顆星一定有錢"],["天機化氣為什麼？","善","囚","暗"],["太陽坐命，哪一種出生時間較有利？","白天出生","夜晚出生","沒有差別"],["天同化氣為什麼？","福","耗","刑"],["廉貞化氣為「囚」，意思是？","自我強、原則硬的心態","一定會坐牢","一定沒有朋友"],["紫微少了幫手，容易變成什麼樣？","剛愎自用的孤君","懶散不做事","膽小怕事"],["天府系有幾顆主星？","八顆","六顆","七顆"],["貪狼屬於哪一系？","天府系","紫微系","六吉星"],["「紫微星系／天府星系」與「北斗／南斗」的關係是？","是兩套不同分類，名單不對應，不可混用","完全相同的兩種說法","北斗即天府系"],["排十四主星時，只要先定出哪兩顆？","紫微與天府","太陽與太陰","命主與身主"],["廟旺陷在本課的定義是？","星曜在該宮的發揮狀態、強弱與顯隱程度","整體吉凶等級","壽命長短"],["太陰在陷位，較恰當的說法是？","這部分特質發揮條件較嚴、平常不易外顯","理財能力差","注定辛苦"],["判讀順序正確的是？","先判星曜性質，再用廟旺調整發揮程度","先看廟旺再看星性","只看廟旺即可"],["煞星落在廟位代表？","力道大，方向仍看整體配置","變成吉星","完全無作用"]],[["「殺破狼」是哪三顆星？","七殺、破軍、貪狼","七殺、破軍、廉貞","七殺、貪狼、巨門"],["巨門最常對應哪一件事？","口舌、說話","錢財","桃花"],["空宮借對宮的星，要怎麼用？","只是參看，不等於本宮坐這顆星","當成本宮的主星來講","空宮不用看"],["天府化氣為什麼？","令","暗","耗"],["太陰坐命，哪一種出生時間較有利？","夜晚出生","白天出生","沒有差別"],["天相化氣為「印」，原型是什麼角色？","協調眾人的宰相","衝鋒的先鋒","獨來獨往的隱士"],["十四主星裡行動力最強的是哪一顆？","七殺","天同","太陰"],["破軍化氣為什麼？","耗","福","貴"],["命宮沒有十四主星，稱為？","命無正曜","刑忌夾印","祿逢沖破"],["命宮空宮借到紫微，說「此人具紫微格局」的問題是？","把參看升級成原坐，本課禁止","沒問題","應該說得更強"]],[["兩顆主星同宮，要怎麼看？","合成一組一起看","各講各的再相加","只看比較亮的那顆"],["哪一組是會同宮的雙星？","紫微、天府","紫微、太陽","天機、武曲"],["武曲、貪狼同宮會在哪兩個宮位？","丑、未","子、午","寅、申"],["雙星合參時，誰主誰輔？","不固定，要看宮位、亮度和四化","永遠是排前面的那顆","永遠是比較亮的那顆"],["空宮借對宮的兩顆星，算不算雙星同宮？","不算","算","在命宮才算"],["命盤上實際會出現的雙星同宮有幾組？","24 組","14 組","36 組"],["雙星的名字和某個格局一樣，可以直接套格局嗎？","不行，還要看宮位、吉煞、四化","可以","只要在命宮就可以"],["紫微、七殺同宮，傳統叫什麼？","化殺為權","日月並明","機月同梁"]],[["六吉星是哪六顆？","左輔、右弼、文昌、文曲、天魁、天鉞","左輔、右弼、文昌、文曲、祿存、天馬","文昌、文曲、天魁、天鉞、紅鸞、天喜"],["六吉星什麼時候力量最完整？","成對出現","單獨一顆","落在空宮"],["天魁、天鉞代表哪一種幫助？","貴人提拔","文筆才藝","平輩幫手"],["文昌主要管什麼？","正途功名、文書合約","桃花","錢財"],["文曲主要管什麼？","口才、才藝","房地產","健康"],["左輔、右弼代表哪一種幫助？","平輩的助力","長輩提拔","文筆考運"],["文昌化忌要注意什麼？","文書、合約","腸胃","交通"],["助力太多的反面是什麼？","太依賴別人","太衝動","太孤僻"],["下列何者屬於六吉星？","天鉞","擎羊","鈴星"],["文昌文曲依什麼安星？","生時","生年干","生月"],["六吉星的力量特徵是？","成對或形成夾拱時通常較易形成明顯助力，單星仍有作用","單見即可，成雙無差","只在命宮有效"],["吉星落在無主星的空宮，較正確的判斷是？","仍要合看本宮其他星曜、對宮與兩個三合宮，不直接判定效果有限","威力更大","必定無效"]],[["六煞星是哪六顆？","擎羊、陀羅、火星、鈴星、地空、地劫","擎羊、陀羅、火星、鈴星、天刑、天姚","火星、鈴星、地空、地劫、化忌、天馬"],["看到煞星，第一步做什麼？","先看落在哪一宮、跟誰同宮","直接說這宮凶","當作沒看到"],["擎羊、陀羅是跟著哪一顆星排的？","祿存","天馬","紫微"],["擎羊的特性是？","衝動、直接的傷害","拖延、糾纏","空想落空"],["陀羅的特性是？","拖延、糾纏","瞬間爆發","空想落空"],["火星和鈴星差在哪？","火星明著爆發，鈴星悶著累積","火星管錢，鈴星管感情","沒有差別"],["地空、地劫同宮，本課怎麼說？","大起大落","一定大富","沒有影響"],["擎羊、陀羅適合用在哪種工作？","獨立或專門技術的工作","到處交際的工作","完全不用動手的工作"],["關於煞星，正確的觀念是？","煞星調節強度與方式，配得好可成專業","見煞必凶要化解","煞星只影響健康"],["火星或鈴星與貪狼相配，正確說法是？","是候選結構，成格與表現仍看同宮或會照方式、廟旺、四化與宮位","即為火貪鈴貪成格，必主爆發","屬六吉"]],[["其他小星在盤上的角色是？","補充細節，不改主星的判斷","比主星重要","決定整張盤的吉凶"],["紅鸞、天喜多半跟什麼有關？","喜事、姻緣","官司","搬家"],["紅鸞和天喜的位置關係是？","永遠在對宮","永遠同宮","永遠相鄰"],["祿存的前後兩宮一定是什麼？","擎羊和陀羅","火星和鈴星","左輔和右弼"],["天馬代表什麼？","奔波、移動","守財","口舌"],["咸池是哪一種桃花？","會被發現的桃花","正緣","婚姻喜慶"],["天刑和什麼有關？","孤剋、醫藥","桃花","財庫"],["小星合起來的比重大概多少？","很小，只當點綴","大約一半","比主星還重"],["祿存的固定結構特徵是？","必被羊陀夾","必與天馬同宮","只落四墓庫"],["天馬只會落在哪四個宮位？","寅申巳亥","子午卯酉","辰戌丑未"]],[["四化是由什麼引動的？","天干","地支","五行局"],["甲年的四化（祿、權、科、忌）是？","廉貞、破軍、武曲、太陽","天機、天梁、紫微、太陰","太陽、武曲、太陰、天同"],["化忌要怎麼講？","卡住、要多費力的地方","一定有災難","其實是好事"],["化祿代表什麼？","財路和緣分","掌控和擴張","名聲和貴人"],["化權代表什麼？","掌控和擴張","財路和緣分","罩門和提醒"],["化科代表什麼？","名聲和貴人","錢財","是非"],["庚年的四化（祿、權、科、忌）是？","太陽、武曲、太陰、天同","太陽、武曲、天同、太陰","廉貞、破軍、武曲、太陽"],["戊年的化科是哪一顆？","右弼","太陽","文昌"],["四化是哪四個？","祿權科忌","生旺墓絕","廟旺利陷"],["生年四化由什麼決定？","生年天干","生年地支","出生月份"],["本課使用的四化是哪三套？","生年、大限命宮干、流年","生年、逐宮飛化、自化","只用生年"],["甲年生人，化忌落在哪顆星？","太陽","廉貞","武曲"],["「你化忌在財帛，這輩子存不到錢」的問題是？","違反禁絕對論與禁嚇人","沒問題，直說而已","應該講更嚴重"],["化祿最貼近的意涵是？","資源與緣分順暢流向該宮","一定發財","名聲變好"],["批語自檢要求至少幾條盤面證據？","三條","一條","兩條"],["化忌落在官祿宮，較恰當的陳述是？","你在事業上投入很深也容易卡關，適合走需要鑽研的路線","事業註定失敗","建議放棄事業"]],[["大限的四化用哪一個天干？","大限命宮的宮干","出生年的天干","當年的天干"],["大限多久換一次？","十年","一年","十二年"],["流年的四化用哪一個天干？","當年的天干","出生年的天干","大限命宮的宮干"],["生年四化像什麼？","一輩子的底色","十年的氣候","當年的引信"],["流年化忌疊到生年忌的宮位，叫什麼？","忌上加忌","雙祿夾","祿馬交馳"],["本命的文昌、文曲是照什麼排的？","出生時辰","出生年天干","大限宮干"],["跟著年干走的星有哪些？","祿存、擎羊、陀羅、天魁、天鉞","紫微、天府","左輔、右弼"],["小限和流年差在哪？","小限看自己的狀態，流年看環境","小限看十年，流年看一年","完全一樣"],["大限起運的歲數等於？","五行局數","命宮地支數","生月數"],["大限行進方向的規則是？","陽男陰女順、陰男陽女逆","一律順行","依命宮位置"],["小限的起宮是？","辰戌丑未","寅申巳亥","子午卯酉"],["判斷順序正確的是？","本命→大限→流年→流月流日","流日→流年→大限→本命","大限→本命→流年"]],[["「夾宮」是什麼意思？","左右相鄰兩宮夾住本宮","對宮照過來","三合宮會過來"],["哪一個是凶夾？","羊陀夾忌","日月夾","紫府夾"],["擎羊、陀羅一定夾住哪一顆星？","祿存","天馬","化祿"],["左右夾、昌曲夾只會發生在哪兩宮？","丑、未","子、午","寅、申"],["空劫夾只會發生在哪兩宮？","巳、亥","丑、未","辰、戌"],["魁鉞夾在哪幾個年干才成立？","丙、丁、壬、癸","甲、戊、庚","乙、己、辛"],["「府相夾命」存在嗎？","不存在，正確是府相朝垣","存在","只在寅申存在"],["刑忌夾印是哪一顆星被夾？","天相","紫微","七殺"],["夾在本課閱讀順序中的位置？","在本宮、對宮之後，兩個三合宮之前","高於本宮","最低"]],[["格局要怎麼用？","當辨識線索，不是結論","成格就直接下結論","只看格局不看宮位"],["成格之後還要看什麼？","有沒有被煞星破","出生地","有沒有小星"],["殺破狼這一組的特色是？","變動","安穩守成","靠貴人"],["紫府同宮在哪兩宮？","寅、申","子、午","丑、未"],["「日月反背」是指？","太陽在戌、太陰在辰，都失輝","太陽在午、太陰在子","太陽太陰同宮"],["命無正曜要怎麼看？","以對宮主星為主要參照，不代表命差","直接算凶格","不用看"],["刑囚夾印是哪兩顆星同宮？","廉貞、天相","巨門、天梁","紫微、破軍"],["「三奇加會」是哪三個？","化祿、化權、化科","祿存、天馬、化祿","左輔、右弼、文昌"],["「府相朝垣」與「府相夾命」的關係是？","府相夾命不存在，正名為府相朝垣","同一件事","兩者都成立"],["「刑囚夾印」的正確描述是？","同宮格，廉貞天相同宮加天刑","真夾，巨門化忌與天梁夾天相","等同羊陀夾忌"],["遇到「廉貞七殺，路上埋屍」這種古語，應該？","轉譯為風險提示與行動建議","照字面告知客戶","略過不提"],["看到天府天相三合會照命宮，正確的說法是？","只是候選結構，成格仍須看宮位、吉曜與有無破格","已成府相朝垣格","必主富貴"]],[["本班屬於哪一派？","三合派","飛星派","欽天四化派"],["本班用哪幾層四化？","生年、大限、流年","生年、宮干飛化、自化","只用生年"],["學生拿別派的說法來問，怎麼回答？","說明一張盤只跑一套規則，不批評別派","把兩派混在一起用","說別派是錯的"],["飛星派的主要工具是？","宮干飛四化和疊宮","只看主星","只看生年四化"],["本課的看盤範圍一共幾個宮？","六個宮：本宮、三方四正、夾宮","十二個宮全部","只看命宮"],["三合派不用的是哪一個？","宮干飛化和自化","生年四化","流年四化"],["為什麼不把兩派混著用？","每一派是完整的一套，混用會亂","因為別派是錯的","因為古書禁止"],["三合派抓時間點靠什麼？","太歲引動和三方四正","宮干飛化","疊宮"]],[["看一個宮，第一步是？","本宮定調","先看對宮","先看流年"],["客人問工作，先看哪一宮？","官祿宮","田宅宮","子女宮"],["哪一件事不做？","斷生死、嚇人","照順序講重點","先問客人想問什麼"],["三步起手式的第一步是？","定核心","抓時機","看加減分"],["親自投入日常營運的投資，看哪一宮？","財帛宮","福德宮","父母宮"],["沒有參與經營的投資，看哪一宮？","福德宮","官祿宮","命宮"],["疾厄宮的對宮是哪一宮？","父母宮","兄弟宮","田宅宮"],["古書寫「孤剋」，現代要怎麼講？","個性獨立剛硬、不容易示弱","一定剋死親人","一定孤獨終老"],["財帛宮論述時，哪一件事不能做？","預測絕對金額","談賺錢方式","談財務習慣"],["疾厄宮的正確論法是？","講體質傾向並建議就醫","直接說出病名","預測發病年份"],["夫妻宮主要反映的是？","你在親密關係中的模式與需求","配偶的好壞","婚期"],["田宅宮的對宮是子女宮，實務上代表？","家宅財庫與子嗣、合夥互相牽動","子女決定房產","兩宮無關"],["七段法第一步是？","問題與範圍","先看主星","查四化"],["時間層次（大限流年）在哪個階段進場？","結構看完後定時機用","第一步就看","完全不用"],["批語寫完的最後一個動作是？","掃禁語並補上可執行建議","加強語氣讓客戶相信","刪掉不確定的部分"],["客戶問「我會不會離婚」，較恰當的處理是？","講關係模式與需要留意的條件，並說明需合盤","直接依盤回答會或不會","拒絕回答"],["客戶時辰不確定，正確做法是？","排候選盤，只講各盤一致的交集，並用多個已發生事件交叉回推","隨便挑一個","只講年月層次就安全"],["下列何者違反職業守則？","先製造恐懼再推銷改運","建議客戶就醫","說明服務能與不能解決什麼"],["「驗證優先於自信」的意思是？","大限驗不過就推翻重取，不護短","多說幾種可能提高命中率","以客戶反應為準"],["把客戶命盤當教學案例，正確做法是？","經同意並去識別化後使用","直接使用","改個名字即可"]]],"bz":[[["甲的五行和陰陽是？","陽木","陰木","陽火"],["木剋什麼？","土","金","水"],["春天最旺的五行是？","木","火","金"],["丁的五行和陰陽是？","陰火","陽火","陰土"],["水生什麼？","木","火","土"],["金剋什麼？","木","水","火"],["子的五行是？","水","土","木"],["十天干裡屬土的是哪兩個？","戊、己","甲、乙","庚、辛"]],[["八字的一年從哪一天換？","立春","農曆正月初一","國曆一月一日"],["月柱是照什麼換的？","節氣","農曆初一","國曆每月一日"],["四柱由右到左的順序是？","年、月、日、時","時、日、月、年","日、月、年、時"],["時柱的天干是由什麼推出來的？","日干","年干","月支"],["月柱的天干是由什麼推出來的？","年干","日干","時支"],["晚上 11 點半出生，日柱怎麼算？","算隔天","算當天","兩天都可以"],["八字裡代表自己的是哪一個字？","日干","年干","月支"],["寅月從哪個節氣開始？","立春","雨水","驚蟄"]],[["寅裡面藏哪三個天干？","甲、丙、戊","甲、乙、癸","戊、庚、壬"],["子裡面藏什麼？","癸","壬、甲","己、癸、辛"],["藏干裡力量最大的是？","本氣","中氣","餘氣"],["午裡面藏什麼？","丁、己","丙、戊","丁、乙"],["卯裡面藏什麼？","乙","甲、乙","乙、癸"],["辰裡面藏哪三個天干？","戊、乙、癸","戊、丁、辛","己、癸、辛"],["甲木的長生在哪一支？","亥","寅","午"],["陽干、陰干的十二長生，本課怎麼排？","陽干順行、陰干逆行","都順行","都逆行"]],[["子和誰相沖？","午","未","丑"],["甲和誰相合？","己","庚","乙"],["申、子、辰三合成什麼局？","水局","金局","木局"],["卯和誰相沖？","酉","戌","辰"],["丙和誰相合？","辛","壬","丁"],["寅、午、戌三合成什麼局？","火局","木局","土局"],["子和誰六合？","丑","午","未"],["寅、卯、辰三會成什麼方？","東方木","南方火","北方水"]],[["剋我、陰陽跟我相同的是？","七殺","正官","傷官"],["我生、陰陽跟我相同的是？","食神","傷官","偏財"],["日主是甲，看到辛是什麼十神？","正官","七殺","正財"],["剋我、陰陽跟我不同的是？","正官","七殺","偏印"],["我生、陰陽跟我不同的是？","傷官","食神","正財"],["日主是丙，看到壬是什麼十神？","七殺","正官","偏印"],["日主是甲，看到丙是什麼十神？","食神","傷官","偏財"],["日主是甲，看到丁是什麼十神？","傷官","食神","正印"]],[["我剋、陰陽跟我不同的是？","正財","偏財","正印"],["生我、陰陽跟我相同的是？","偏印","正印","比肩"],["日主是丙，看到丁是什麼十神？","劫財","比肩","食神"],["我剋、陰陽跟我相同的是？","偏財","正財","偏印"],["生我、陰陽跟我不同的是？","正印","偏印","劫財"],["跟我五行相同、陰陽也相同的是？","比肩","劫財","食神"],["日主是甲，看到己是什麼十神？","正財","偏財","正官"],["日主是甲，看到癸是什麼十神？","正印","偏印","傷官"]],[["「得令」是看哪裡？","月支","年干","時支"],["「得地」是指什麼？","地支有根","天干有幫手","生在白天"],["判斷旺衰的三步是？","得令、得地、得勢","年、月、日","財、官、印"],["「得勢」是指什麼？","天干有幫手（印、比劫多）","生在旺月","地支有根"],["甲木生在寅月，算不算得令？","算","不算","要看時辰"],["日主在地支有同五行的本氣，叫什麼？","通根","透干","合化"],["判斷旺衰時，哪些十神是幫日主的？","印和比劫","財和官殺","食傷和財"],["判斷旺衰時，哪些十神是耗日主的？","食傷、財、官殺","印和比劫","只有官殺"]],[["身弱的盤，用神往哪邊找？","幫扶日主的印和比劫","再剋日主的官殺","洩日主的食傷"],["兩個五行對打時，取什麼當用神？","通關","比較強的那一方","比較弱的那一方"],["冬天、夏天出生，先看什麼？","寒暖調候","年柱納音","時柱"],["身強的盤，用神往哪邊找？","剋、洩、耗日主的官殺、食傷、財","再生扶日主的印和比劫","哪邊都可以"],["木和土對打，用什麼通關？","火","金","水"],["金和木對打，用什麼通關？","水","火","土"],["夏天出生、火太旺，調候先找什麼？","水","木","火"],["冬天出生、太寒，調候先找什麼？","火","水","金"]],[["格局從哪裡取？","月令","日支","年干"],["「四吉神」是哪四個？","財、官、印、食","殺、傷、劫、刃","財、官、殺、傷"],["四凶神要怎麼用？","逆用（要制、要化）","順用（要生、要護）","完全不能用"],["取格先看月令的什麼？","本氣有沒有透到天干","年柱納音","時支"],["「四凶神」是哪四個？","殺、傷、劫、刃","財、官、印、食","財、殺、印、刃"],["格局被破壞後又有字來補救，叫什麼？","有救","從格","化格"],["四吉神要怎麼用？","順用（要生、要護）","逆用（要制、要化）","完全不能動"],["格局的成或敗，主要看什麼？","用神有沒有被保護或破壞","生肖","出生地"]],[["大運從哪一柱排出來？","月柱","年柱","日柱"],["陽年出生的男生，大運怎麼排？","順排","逆排","不一定"],["看盤的先後順序是？","先命、後運、再流年","先流年、再大運","只看流年"],["陰年出生的男生，大運怎麼排？","逆排","順排","不一定"],["陽年出生的女生，大運怎麼排？","逆排","順排","不一定"],["一步大運管幾年？","十年","一年","五年"],["流年沖到原局的字，代表什麼？","那個字被引動","一定是壞事","沒有影響"],["幾歲起運是怎麼算的？","從生日數到最近的節氣，三天折一年","固定十歲","看生肖"]],[["正官格最怕什麼？","傷官來剋","正印來護","財來生"],["七殺格通常要靠什麼來制？","食神","正財","七殺"],["食神格最怕遇到什麼？","偏印","正財","比肩"],["正官格喜歡什麼來配？","財來生、印來護","傷官來剋","七殺來混"],["財格最怕什麼？","比劫來奪財","食傷來生財","官星來護財"],["印格最怕什麼？","財來壞印","官殺來生印","比劫來幫身"],["傷官格遇到正官，傳統怎麼說？","傷官見官，為禍百端","大吉","沒有影響"],["七殺沒有制又剋身，叫什麼？","七殺攻身","殺印相生","食神制殺"]]]};
+let QB={}; try{QB=JSON.parse(ls.get('zb_quiz')||'{}')||{};}catch(e){QB={};}
+let QS_RUN=null;
+const ZWBOOK=[["講義第一章",["全盤 108 顆星分三層：14 顆主星、18 顆甲級星（六吉、六煞、四化、祿存、天馬）、其餘 76 顆小星。先學主星和甲級星就夠看盤。","十二宮口訣：命、兄、夫、子、財、疾、遷、僕、官、田、福、父。","本課的應用框架：單數宮（命、夫、財、遷、官、福）是自己比較能主動經營的；雙數宮（兄、子、疾、僕、田、父）多半受別人和環境影響。這是本課的現代用法，不是各派共通的定律。","三方四正＝本宮＋對宮（隔六宮）＋左右各跳四格的兩個三合宮。看任何一宮都要四宮一起看。","亮度（廟旺利陷）是優缺點的放大器：廟旺放大優點，落陷放大缺點，不是好壞的最後判決。亮度以排盤軟體標示為準。","大限十年一換；小限一年一宮，看自己的狀態；流年看當年的環境。大限、小限用農曆生日換，流年用農曆正月初一換。","命宮是先天的自己，身宮是後天的重心。身宮只會落在命、夫、財、遷、官、福六宮。","五行局決定幾歲起大限：水二、木三、金四、土五、火六。陽男陰女順行，陰男陽女逆行。","出生時間：台灣實施日光節約時間的年份（1946 到 1961、1974 到 1975、1979 的特定月份）要先減一小時。晚上 11 點起算隔天。"]],["講義第二章（前半）",["每顆主星照同一個順序學：速覽、古典資料、現代理解、命理解說、五行解析。","紫微：領導型，化氣為貴。優點是有威嚴、好勝、堅持原則；缺點是剛愎、眼高手低、不聽勸。左輔右弼指的是現實中真正幫你的人，只靠自己就容易變成孤君。","天機：謀略型，原型是軍師。「善」是善於思考，不是善良。優點是分析細、反應快、善體人意；缺點是想太多、難下決定。很看時機，沒遇到時機要懂得等。","太陽：支援型，原型是演說家，以口服人。「貴」是被人需要。優點是熱情、直接、精力足；缺點是愛操心、過度熱心、責任都自己攬。要先看別人需不需要，再付出。","武曲：實踐型。叫財星是因為紫微在命宮時，武曲一定在財帛宮，不代表一定有錢。優點是果決、吃苦、負責；缺點是固執、不圓融，對人的問題懶得處理。","天同：和諧型，不愛競爭。「福」是知足。優點是平易近人、貴人運好、能寬容；缺點是優柔寡斷、錯過時機、缺幹勁。","廉貞：要求完美型。「囚」是心態，不是坐牢：自我強、覺得自己對。優點是負責、有見識、是非分明；缺點是心高氣傲、鋒芒太露，容易敗在人和。","本章星曜的五行、陰陽分法是本課採用的系統，不要和別的版本混用。"]],["講義第二章（後半）、第十一章",["天府：快樂主義型，原型是王爺。「令」是發號施令。優點是寬厚、樂觀、人緣好；缺點是大而化之、少衝勁、交朋友好壞不分。","太陰：觀察型，原型是文人。「富」是心中不缺、知足。優點是按部就班、細心、合群；缺點是多愁善感、逃避壓力、節奏慢。夜晚生的人較有利。","貪狼：直覺型，像藝術家。「貪」是慾望和企圖心強。優點是多才多藝、學得快、交遊廣；缺點是貪多、不深入、缺恆心。","巨門：輿論型，像古代的訟師。「暗」指是非。優點是心思細、理解力強、能說服人；缺點是多疑善辯、容易紙上談兵。要練的是知而後行。","天相：協調型，原型是宰相。「印」是蓋章、決策。優點是有禮、周全、人際和諧；缺點是意志不堅、輕易答應、粉飾太平。位置越高，越是在做人而不是做事。","天梁：助人型，又叫壽星。「蔭」是庇蔭別人。優點是穩重、有俠義心、重公益；缺點是老氣、愛面子、過度熱心，遇到人情就猶豫。壽星是象徵，不代表一定長壽。","七殺：大將。行動力是十四顆裡最強的，親和力和人脈最弱。優點是磊落、不怕挑戰；缺點是衝動、不留情面。「孤剋」是親和力不高、懶得做人，不是剋親。","破軍：先鋒。「耗」是消耗。優點是身體力行、求新求變；缺點是我行我素、喜新厭舊、不易合作。沒有破壞就沒有建設，大破大立由此而來。","共通原則：命格沒有好壞，優點過度就變缺點。在對的時間做對的事是優點，形勢變了就成缺點。","命格四大類型：開創型（七殺、破軍、廉貞、貪狼）、領導型（紫微、天府、武曲、天相）、支援型（太陽、巨門、天機）、合作型（太陰、天梁、天同）。"]],["講義第三章",["命盤實際會出現的雙星同宮共 24 組：紫微系 5 組、天機系 3 組、太陽系 3 組、武曲系 5 組、天同系 3 組、廉貞系 5 組。","每組用五個角度看：核心定位、組合邏輯、優勢、失衡、實際應用。","不固定誰主誰輔，要看宮位、亮度、四化和三方四正。","先確認雙星落在哪一宮。同一組落在命宮、財帛宮、官祿宮，解讀不同。","雙星同宮不等於格局成立。格局還要看宮位、亮度、吉煞、四化和有沒有被破。","只論同宮：空宮借對宮的星，不算雙星同宮。","紫微系：紫微天府（領導與資源管理）、紫微天相（地位與協調決策）、紫微貪狼（格局與魅力慾望）、紫微七殺（領導與前線決斷）、紫微破軍（大格局的破舊立新）。","天機系：天機太陰（思考規劃與細膩守成）、天機巨門（口才思辨與鑽研）、天機天梁（謀略顧問與蔭護）。","太陽系：太陽太陰（明暗調和、公私兼顧）、太陽巨門（口才公眾與跨圈發聲）、太陽天梁（清貴名望與照顧）。","武曲系：武曲天府（務實求財與守財）、武曲貪狼（人脈慾望驅動求財）、武曲天相（務實財務決策）、武曲七殺（剛決執行與開拓）、武曲破軍（變動中求財、破立）。","天同系：天同太陰（享受、細膩與情感）、天同巨門（情緒表達與同理）、天同天梁（安穩助人與清福）。","廉貞系：廉貞天府（感性外交、理性管理）、廉貞貪狼（交際創意與慾望）、廉貞天相（感性協調與服務）、廉貞七殺（剛烈冒險與魄力）、廉貞破軍（感性的開創破立）。","失衡時常見的樣子：帶七殺、破軍的組合容易過剛、耗損大；帶太陰、天同的容易被動、想太多；帶天相的容易耳根軟。"]],["講義第四章",["左輔、右弼：平輩的助力。左輔偏男性助力，右弼偏女性助力。","天魁、天鉞：長輩貴人和被提拔的機會，也利考試。天魁偏男性長輩，天鉞偏女性長輩。","文昌：正途功名、文書、合約。文曲：口才、才藝、異途功名。","文昌化忌要注意文書合約；文曲化忌要注意口頭約定和被騙。","助力多也有反面：太依賴別人，會少了自己的獨立。"]],["講義第五章",["擎羊：化氣為刑，衝動、直接的傷害。陀羅：化氣為忌，拖延、糾纏。","火星：爆發，來得快去得快。鈴星：悶著的火，累積後才爆。","地空：期望太高、落空。地劫：冒險、不照規矩，得而復失。","本課口訣：地空、地劫各少三成，兩顆同宮主大起大落。這是記憶用的說法，不是統計數字。","煞星也有用處：羊陀適合獨立或專門技術的工作，空劫的想法不落俗套。"]],["講義第六章",["祿存：節儉、守成，前後一定被擎羊、陀羅夾住。天馬：奔波、移動，喜歡遇到祿存。","天刑：孤獨、嚴肅，和醫藥有關。","紅鸞、天喜：婚姻喜慶、正緣。咸池：會被發現的桃花。天姚：風流型的桃花。","其他小星合起來只佔很小的比重，當點綴參考。分三類查：貴顯科名、孤剋空耗、桃花才藝。"]],["講義第七章",["化祿看財路和緣分，化權看掌控和擴張，化科看名聲和貴人，化忌看罩門和提醒。","先看祿、權、科落在哪顆星，就在那顆星的領域得利；再看化忌落在哪，就在那裡踩煞車。","本課採用的四化表（順序是祿、權、科、忌）：甲廉破武陽、乙機梁紫陰、丙同機昌廉、丁陰同機巨、戊貪陰右機、己武貪梁曲、庚陽武陰同、辛巨陽曲昌、壬梁紫左武、癸破巨陰貪。","四化表各派不同，本課只用這一張，不混用。"]],["講義第八章",["同一張盤有三套四化，差別只在用哪個天干起：出生年天干、大限天干、流年天干。","生年四化是一輩子的底色；大限四化是這十年的功課；流年四化是當年被引動的事。","祿存、擎羊、陀羅、天魁、天鉞也跟著天干走，所以大限、流年會多出流祿、流羊、流陀。","流年的化忌疊到生年忌的宮位，叫忌上加忌，那一宮的事容易被放大。","本命的文昌、文曲照出生時辰排，固定不動；大限、流年另外起的是流昌、流曲。","看大限：先看大限命宮和三方四正落在本命哪一區，再用大限天干起四化，看祿權科忌落進哪幾宮。"]],["講義第九章",["口訣：本宮看強弱，三方看成就，夾宮看包圍。夾宮是被動承受的環境。","兩邊的星要成對或同性質才算夾。","凶夾四種：羊陀夾忌（化忌和祿存同宮）、火鈴夾、空劫夾、雙忌夾（生年忌和流年忌分在兩邊）。","吉夾六種：雙祿夾、日月夾（命在丑未）、紫府夾命（命在寅申）、化星夾（權祿、科權、科祿）、左右夾和昌曲夾和魁鉞夾、祿存化祿夾天馬。","位置是固定的：左右夾、昌曲夾只會在丑未；空劫夾只會在巳亥；魁鉞夾只有丙丁年（戌宮）和壬癸年（辰宮）成立。拿到盤先掃丑、未、巳、亥，再看寅、申。","刑忌夾印：天相兩邊永遠是巨門和天梁，巨門那一宮化忌就夾住天相，主合約、用印、作保出事。","不存在的夾：孤辰寡宿夾命、府相夾命。後者正確的名稱是府相朝垣，屬於格局。","流年引動：凶夾是火藥，化忌是火柴。"]],["講義第十章",["格局是命、財、官、遷四宮的星排出來的經典組合，描述發展模式和可能的上限。","兩種引動：本命有格，大限走到才發；或是大限、流年自己組成格局。","第一層吉格 20 個，例如紫府同宮、機月同梁、陽梁昌祿、火貪鈴貪、三奇加會、祿馬交馳。","第一層凶敗格 13 個，例如羊陀夾忌、日月反背、馬落空亡、鈴昌陀武、巨逢四煞。","命無正曜另列為特殊結構，不算凶格：以對宮主星為主要參照，不代表命差。","刑囚夾印是廉貞天相同宮再加天刑或擎羊，屬同宮格；刑忌夾印才是真正的鄰宮相夾。兩個不同。","第二層 15 個格只列條件，留到進階班。"]],["講義第十章補充",["飛星派：十二宮各用宮干飛四化，加上疊宮定位。","三合派：看星情格局，用太歲引動和三方四正抓時間。","本課的看盤範圍＝本宮＋三方四正＋夾宮，共六個宮，剛好半張盤。","三合派用生年、大限、流年四化；不用的是宮干飛化和自化。兩件事不要混在一起。","每一派都是完整的一套，最忌拿別派的工具混著用。"]],["講義第十一章、附錄",["三步起手：定核心（命宮主星、身宮、三方四正），看加減分（六吉六煞、夾宮、生年四化），抓時機（大限、流年四化引動哪一宮）。","過濾順序：本宮和對宮先定調，再掃左右夾宮，最後進三方四正看細節。","疾厄宮：本宮最重，對宮父母宮看先天體質，兄弟宮、田宅宮為輔。只是傳統的保健提醒，不是醫學診斷。","投資看哪一宮：合夥人看僕役宮；參與決策但不管日常看官祿宮；親自營運看財帛宮；沒參與經營看福德宮。","考試：看文昌、化科、天魁有沒有進命宮或官祿宮的三方四正。","古書的重話（孤剋、刑剋、路上埋屍）是象意，要換成現代的說法，不照字面斷。"]]];
+const BZBOOK=[["八字教材第一、二章",["旺相休囚死只看月令：當令的五行旺，它生的相，生它的休，剋它的囚，它剋的死。","春天（寅卯）木旺火相；夏天（巳午）火旺土相；秋天（申酉）金旺水相；冬天（亥子）水旺木相；辰戌丑未土旺金相。","月令最重要，因為八個字裡只有它代表大環境給不給資源。","失令不等於定案：先看月令，再看通根和幫扶，最後看合沖。順序不能顛倒，也不能只憑季節下結論。"]],["八字教材第三章",["日柱天干是日主，就是自己。其餘七個字都是相對於日主才有意義，沒有絕對的吉星凶星，只有關係。","月支份量最重，古稱提綱：它決定旺衰的基準，也是格局的來源。","新手固定順序：定日主、看月令、數幫扶與耗洩、定旺衰、取喜用，最後才論十神吉凶。跳過前面直接論十神是最常見的錯。","四柱是先天結構，大運流年是後天環境：命是地形，運是天氣。","起運：從出生日數到節氣，三天折一歲。陽年男、陰年女順排；陰年男、陽年女逆排。"]],["八字教材第二章、第六章",["藏干分本氣（力量最大）、中氣、餘氣。子午卯酉是專氣；寅申巳亥是長生之地；辰戌丑未是雜氣墓庫。","藏干是暗的十神：天干看不到財，地支藏干有財，一樣有財，只是要條件引動。","四庫的氣平時就參與命局，不是鎖死的；逢沖可能被引動，但不一定是好事。","十二長生：本課採陽干順行、陰干逆行，固定一派，不混用。","判斷有沒有根，以地支藏干有沒有同五行的干為主，十二長生為輔。"]],["八字教材第二章",["六沖是結構改變：可能沖動、沖散、沖起，吉凶另外看喜忌。","六合只是合住、牽絆，不代表一定合化。能不能化要看月令、透干、有沒有被破壞。","三合、三會要齊全、得令、透干才有力。半合要有子、午、卯、酉其中一個才成。","地支關係沒有固定的力量排行。先看三會、三合、六沖、六合，再補看刑、害、破；刑害破只是微調。","合和沖同時出現，不要一律說合先於沖，要比較雙方旺衰、位置和歲運引動的先後。"]],["八字教材第三、四章",["十神五組：同我是比肩、劫財；我生是食神、傷官；我剋是偏財、正財；剋我是七殺、正官；生我是偏印、正印。","正偏口訣只用在財、官、印：陰陽相同為偏，不同為正。比劫和食傷另有專名。","正官是規矩、名分、體制；七殺是壓力、挑戰、權威。食神是溫和的才華、享受；傷官是外顯的才華、表現慾。","不是正就好、偏就壞，偏星用對地方更有爆發力。","單看一個十神沒有意義，要看組合：食神制殺、傷官配印、傷官生財是好的組合；傷官見官而沒有印和財化解才算凶。"]],["八字教材第四章",["正財是固定收入，偏財是機會財、投資。正印是正統學養、庇蔭，偏印是偏門專技、洞察。比肩是同輩、自我，劫財是爭奪。","好的組合：財生官、官印相生。壞的組合：偏印奪食（梟神奪食）、比劫奪財。","組合看的是制衡：太旺的要洩、要剋，太弱的要生、要扶。","六親：男命正財是妻、偏財是父；女命正官是夫；正印是母親。本課父親以偏財為主。","論配偶要宮位和十神一起看：先看日支，再看財星（男）或官星（女），兩邊一致才下結論。"]],["八字教材第五章（前半）",["得令：日主有沒有得到月令的旺氣或生扶。這是第一優先。","得地：地支藏干裡有沒有和日主同五行的干（比肩、劫財），這才叫根。印星是得生、得助，不算根。","得勢：天干和其他地支的比劫、印多不多，有沒有被合、被剋。","有根比數量多重要：天干三個比肩但地支沒根是虛旺；只有日主一個但坐祿通根，反而扎實。","六步：看月令、看日支、找根、數天干、扣減（被沖、被合、被剋、空亡）、下判斷（身強、身弱或中和）。","不要數格子定強弱，位置比數量重要：月令最重，日支其次。","從格、專旺格條件很嚴，新手一律先當普通格局看。"]],["八字教材第五章（後半）",["四種取法：扶抑（最常用）、調候、通關、病藥。","扶抑：身強取食傷、財、官殺；身弱取比劫、印。","調候：冬天先檢查要不要火，夏天先檢查要不要水，但不能一律冬用火、夏用水。寒濕或燥熱到極端時，調候可以優先於扶抑。","通關：兩方僵持，取中間的五行，例如金木交戰取水。","用神是解決命局主要問題的五行；喜神是幫用神的；忌神是傷用神的。喜用是一個方向，不是一個字。","顏色、方位只是微調，影響大的是行業選擇和大運配合。"]],["八字教材第七章",["格局的核心是月令：看月令的本氣和藏干有沒有透到天干。只透一個就取它；透好幾個要比較；都沒透就從本氣看起。","月令是比劫時不成一般格局，另立建祿格、羊刃格。合起來是八格加兩格。","格局是分類，不是吉凶。決定吉凶的是有沒有成格：喜的條件在、忌的沒出現，就是成格。","「有救」是關鍵：傷官見官，有印制傷或有財通關就叫有救。斷凶之前先找救應。","本課的順序是先旺衰、後格局。旺衰定承受得起什麼，格局定走哪條路；兩者衝突時以旺衰為底線。"]],["八字教材第八章",["大運的干支十年一起作用：地支偏環境和根氣，天干偏外顯的事件。不切成天干五年、地支五年。","三層合看：命局定體質，大運定趨勢，流年定事件。","流年和大運干支相同叫歲運併臨，主題集中、容易有轉折，不一定吉或凶。","流年沖日支，感情婚姻有波動；流年沖月支（提綱），事業或家庭結構有變動。","看一步運五步：大運是喜是忌、地支和原局的沖合、帶來什麼十神、旺衰有沒有被改變、再疊流年找關鍵年份。","喜用會變：身弱的人走了很久的印比運，已經轉強，就不能再照原局補印。","應期不要講死，講方向，不講一定發生。"]],["八字教材第七章（各格）",["正官格：喜財、印；忌傷官、七殺來混。","七殺格：喜食神制殺、印化殺；忌殺重無制、財去生殺。","財格：喜身旺、食傷生財、官護財；忌比劫奪財、身弱財多。","印格：喜官殺生印；忌財破印、印太重。","食神格：喜身旺、生財或制殺；忌偏印奪食。","傷官格：喜傷官生財、傷官配印；忌傷官見官而無救。","建祿格喜財、官、食傷；羊刃格喜七殺、正官來制。","格名後面的職業、性格只是成格時的常見傾向，不能單憑格名下結論。"]]];
+const CASES=[["D","轉不停的腦袋","第 2 課後","委託人自述：腦中念頭轉個不停，計畫常常改來改去，朋友說他聰明但抓不住重點。命宮主星單守。",[["最符合描述的命宮主星是？","天機","武曲","天府"],["給他的建議，哪句最合格？","把點子寫下來排優先序，一次只推進一件","想到什麼就全部一起做","什麼都不要想，等別人安排"]]],["D","硬漢的錢包","第 2 課後","委託人問財運。財帛宮武曲獨坐，廟旺。",[["武曲在財帛宮的賺錢模式偏向？","靠專業與執行力、有紀律地理財","靠人緣和運氣等錢上門","靠長輩庇蔭，不用自己動"],["要提醒他的財務盲點是？","談判太剛硬，少了圓融空間","太愛享樂，存不住錢","想太多，遲遲不行動"]]],["D","月光下的房子","第 3 課後","委託人問置產。田宅宮太陰廟旺。",[["太陰在田宅宮的訊號是？","重居家品質，利長期置產","適合短進短出炒房","和房地產沒有緣分"],["建議的置產節奏是？","長期持有，重環境品質","借高槓桿快速轉手","完全不要碰房子"]]],["C","被點火的福星","第 6 課後","委託人自述工作提不起勁。官祿宮天同，同宮有火星。",[["天同的底色是？","隨和安逸、重氣氛","剛硬果決、重執行","多疑善辯、重是非"],["火星同宮對天同的影響較可能是？","安逸的底子被點火，有行動力也容易急躁","完全沒有影響","這個宮直接論凶"],["最合格的建議是？","選有明確節奏和期限的專案，把火用在推進","辭職在家等運氣變好","同時接很多案子把自己逼到極限"]]],["C","最熟悉的舌頭","第 6 課後","委託人問感情。夫妻宮巨門獨坐。",[["這段關係的核心課題較可能是？","言語溝通：說者無心、聽者有意","錢財分配不均","兩人距離太遠"],["合格的建議是？","約定溝通規則：就事論事、不翻舊帳","有話都不要說，忍下來","吵贏對方才能解決"]]],["C","空宮的主人","第 3 課後","委託人命宮沒有主星，對宮（遷移宮）是七殺。",[["命宮空宮的正確處理是？","借對宮七殺參看，判斷仍以整體結構為準","把七殺當成就坐在命宮來講","空宮不用看，直接跳過"],["這位委託人的性格較可能是？","有衝勁和目標感，表現方式看整體結構","沒有個性、沒有主見","一輩子安逸不想動"]]],["B","董事長的三方","第 11 課後","委託人問事業格局。命宮紫微、官祿宮七殺、財帛宮武曲（三方會照），六吉會到兩對，沒有忌來沖。",[["這個三方結構的整體定調是？","領導統籌加上強執行的事業型結構","安穩守成，適合當幕僚","靠才藝和交際吃飯"],["最需要提醒的盲點是？","風格剛硬，要刻意培養輔助人才、學會傾聽","太沒主見，容易被牽著走","太懶散，缺行動力"],["合格的行動建議是？","建立授權制度，把能輔佐的夥伴放進核心","所有事情都自己抓在手上","不用管人，只顧衝業績"]]],["B","爆發前夜","第 11 課後","委託人命宮貪狼和火星同宮，廟旺沒有被破，問今年適不適合擴張事業。今年流年化忌進財帛宮。",[["命宮的格局訊號是？","火貪格：有爆發的結構潛力","羊陀夾忌：被環境逼入死角","機月同梁：適合穩定的幕僚工作"],["流年忌進財帛宮，正確的解讀是？","財務課題被點名：現金流和合約要嚴管","今年財運大好，可以全押","和錢無關，不用理會"],["綜合建議是？","可以擴張，但控制槓桿、備好現金流再踩油門","今年什麼都不要做","格局好，放手借錢擴到最大"]]],["A","雙忌同宮之年","第 9 課後","委託人生年忌在官祿宮，今年流年忌也落在官祿宮，這十年大限走得順。問工作要不要轉換。",[["兩個忌都在官祿宮，意義是？","忌上加忌：工作課題被強力引動的重點年","兩個忌互相抵消，今年沒事","代表今年升官發財"],["大限走得順，在這裡扮演的角色是？","氣候好：是面對課題、調整跑道的好時機","大限好，所以流年完全不用看","大限好，反而代表今年最糟"],["最專業的答覆是？","今年適合盤點和調整，重大跳槽要有備援、分段執行","馬上裸辭，換了就會好","什麼都別想，撐過今年就好"]]],["S","迷航的長女","第 13 課後","委託人 35 歲，命宮天相，左右兩個鄰宮是巨門化忌和天梁；遷移宮破軍、財帛宮天府、官祿宮紫微。自述：家中長女、一直扛責任，想離職創業又不敢。",[["天相被巨門化忌和天梁夾住，這個結構叫？","刑忌夾印：掌印的人受制，合約、用印、作保要小心","刑囚夾印：廉貞天相同宮再加擎羊","府相夾命：背後有強大靠山"],["遷移宮破軍透露的訊息是？","離開原環境，反而有破舊立新的能量","出外沒有任何機會","適合一輩子待在原地"],["財帛宮天府加官祿宮紫微，資源面是？","守成理財有底，統籌能力可以用","沒有任何資源可用","只能靠偏財和投機"],["整合成批語，哪句最專業？","受制感來自結構，出走有本錢：先建立財務安全網，分階段轉換","命中受制，認命就好","明天就離職，船到橋頭自然直"]]]];
+let CB={}; try{CB=JSON.parse(ls.get('zb_case')||'{}')||{};}catch(e){CB={};}
+let CZ=null, openCz=null;
+const BAN=['一定','注定','必然','沒救','必離婚','必破產','必得病','絕對會','死定'];
+let art='zw', DONE={}; try{DONE=JSON.parse(ls.get('zb_done')||'{}')||{};}catch(e){DONE={};}
+let openLes=null;
+function drawLessons(){
+  $('startCard').style.display=art==='sz'?'none':'';
+  if(art==='sz'){drawCases();return;}
+  const L=LES[art]; const n=L.filter((_,i)=>DONE[art+i]).length;
+  const pz=L.filter((_,i)=>QB[art+i]===3).length;
+  $('prog').textContent=`${art==='zw'?'紫微':'八字'}共 ${L.length} 課，已完成 ${n} 課，小考過關 ${pz} 課。`;
+  $('lessons').className=art;
+  $('lessons').innerHTML=L.map((x,i)=>`<div class="les${DONE[art+i]?' done':''}${openLes===i?' open':''}" data-i="${i}">
+   <button data-act="tog"><span class="n">${i+1}</span><h3>${esc(x.t)}</h3><span class="tick">✓</span></button>
+   <div class="body">
+    ${(()=>{const kb=(art==='zw'?ZWBOOK:BZBOOK)[i];return kb?`<details class="kb"><summary>課本重點<small>${esc(kb[0])}</small></summary><ul>${kb[1].map(fmtKb).join('')}</ul></details>`:'';})()}
+    <h4>這堂教什麼</h4><ul>${x.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    <div class="goal"><b>學完要會</b><p>${esc(x.can)}</p></div>
+    <div class="tip"><b>老師怎麼帶</b><p>${esc(x.teach)}</p></div>
+    <h4>打開工具</h4><div class="btns"><button data-act="tool" data-t="${x.tool[0]}">${esc(x.tool[1])}</button></div>
+    <h4>查古書：為什麼這樣講</h4><div class="btns">${x.refs.map(r=>`<button class="book" data-act="ref" data-b="${r[0]}" data-c="${r[1]}">${esc(r[2])}</button>`).join('')}${(x.kw||[]).map(k=>`<button class="book" data-act="kw" data-k="${esc(k)}">搜「${esc(k)}」</button>`).join('')}</div>
+    <h4>小考：每次從 ${QZ[art][i].length} 題抽 3 題</h4><div class="quiz" id="qz${i}">${quizIdle(art+i)}</div>
+    <h4>這一課</h4><div class="btns"><button class="fin" data-act="fin">${DONE[art+i]?'已完成（點一下取消）':'標記完成'}</button></div>
+   </div></div>`).join('');
+}
+function quizIdle(key){const b=QB[key];return `${b!=null?`<p class="last">最好成績：答對 ${b}／3 題${b===3?'，過關':''}</p>`:''}<div class="btns" style="margin-top:0"><button data-act="qz">${b!=null?'再考一次':'開始小考'}</button></div>`;}
+function quizDraw(i){const r=QS_RUN, box=$('qz'+i); if(!r||!box)return;
+  if(r.k>=3){const key=art+i; if(QB[key]==null||r.score>QB[key]){QB[key]=r.score;ls.set('zb_quiz',JSON.stringify(QB));}
+    const pass=r.score===3; if(pass&&!DONE[key]){DONE[key]=true;ls.set('zb_done',JSON.stringify(DONE));}
+    saveProg(); QS_RUN=null; drawLessons(); drawHome();
+    const nb=$('qz'+i); if(nb) nb.insertAdjacentHTML('afterbegin',`<p class="res ${pass?'ok':'no'}">${pass?'三題全對，這一課已幫你標記完成。':'這次答對 '+r.score+'／3 題，全對才算過關。'}</p>`);
+    return;}
+  const q=QZ[art][i][r.qs[r.k]]; const ord=r.ord[r.k];
+  box.innerHTML=`<p class="qn">第 ${r.k+1} 題，共 3 題</p><p class="qq">${esc(q[0])}</p>${ord.map(j=>`<button class="opt" data-act="qa" data-j="${j}"><span class="dot"></span><span class="tx">${esc(q[j])}</span></button>`).join('')}<div class="after"></div>`;
+}
+function quizPick(i,b){const r=QS_RUN; if(!r||r.lock)return; r.lock=true; const j=+b.dataset.j; const box=$('qz'+i);
+  box.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.j===1)o.classList.add('right'); else if(o===b)o.classList.add('wrong');});
+  const ok=j===1; if(ok)r.score++;
+  const ref=LES[art][i].refs[0];
+  box.querySelector('.after').innerHTML=`<p class="res ${ok?'ok':'no'}">${ok?'答對了。':'答錯了，綠色那個才對。'}</p><div class="btns"><button data-act="qn">${r.k===2?'看成績':'下一題'}</button>${ok?'':`<button class="book" data-act="ref" data-b="${ref[0]}" data-c="${ref[1]}">查古書</button>`}</div>`;
+}
+function czIdle(k){const c=CASES[k],b=CB['c'+k],n=c[4].length;return `${b!=null?`<p class="last" style="margin:0 0 8px;font-size:15px;color:var(--ink2)">最好成績：答對 ${b}／${n} 題</p>`:''}<div class="btns"><button data-cz="go">${b!=null?'再做一次':'開始作答'}</button></div>`;}
+function drawCases(){
+  const pass=CASES.filter((c,k)=>CB['c'+k]===c[4].length).length;
+  $('prog').textContent=`實戰委託共 ${CASES.length} 件，全對 ${pass} 件。由易到難：D、C、B、A、S。`;
+  $('lessons').className='sz';
+  $('lessons').innerHTML=CASES.map((c,k)=>`<div class="cz${openCz===k?' open':''}" data-k="${k}"><button data-cz="tog"><span class="lv ${c[0]}">${c[0]}</span><h3>${esc(c[1])}<small>建議${esc(c[2])}再做</small></h3>${CB['c'+k]===c[4].length?'<span class="ok">全對</span>':''}</button><div class="in"><p class="sit">${esc(c[3])}</p><div class="quiz" id="cz${k}">${czIdle(k)}</div></div></div>`).join('')+
+  `<div class="pz"><h3>自己寫一段批語</h3><p>挑上面一件委託，或拿自己的盤，照七段寫。寫的時候會自動抓太絕對的字。</p>
+   <h4>七段法</h4><ol><li>問題與範圍</li><li>本宮定調</li><li>對宮互動</li><li>左右夾宮</li><li>三方四正</li><li>吉煞、四化、時間層次</li><li>批語與建議</li></ol>
+   <h4>我的批語</h4><textarea id="pzText" placeholder="在這裡寫"></textarea><p class="warn" id="pzWarn"></p>
+   <h4>寫完自己檢查六項</h4>${['核心結論清楚','至少三條盤面證據','講了優勢也講了盲點','分清可控和不可控','有可以執行的建議','說明了不確定的地方'].map(t=>`<label><input type="checkbox"><span>${t}</span></label>`).join('')}
+   <div class="btns" style="margin-top:10px"><button data-cz="copy">複製批語</button></div></div>`;
+  const ta=$('pzText'); ta.value=ls.get('zb_pz')||''; pzScan();
+  ta.addEventListener('input',()=>{ls.set('zb_pz',ta.value);pzScan();});
+  ta.addEventListener('focus',()=>setTimeout(()=>ta.scrollIntoView({block:'center'}),300));
+}
+function pzScan(){const t=$('pzText').value,w=$('pzWarn'); const hit=BAN.filter(b=>t.includes(b));
+  if(!t.trim()){w.textContent='';w.className='warn';return;}
+  if(hit.length){w.className='warn';w.textContent='太絕對的字：'+hit.join('、')+'。改成「較容易、傾向、需要留意」這類說法。';}
+  else{w.className='warn fine';w.textContent='沒有太絕對的字。';}}
+function czDraw(k){const r=CZ,box=$('cz'+k),c=CASES[k],n=c[4].length; if(!r||!box)return;
+  if(r.q>=n){ if(CB['c'+k]==null||r.score>CB['c'+k]){CB['c'+k]=r.score;ls.set('zb_case',JSON.stringify(CB));} saveProg(); const sc=r.score; CZ=null; drawCases();
+    const nb=$('cz'+k); if(nb)nb.insertAdjacentHTML('afterbegin',`<p class="res ${sc===n?'ok':'no'}">${sc===n?'全部答對。可以往下寫一段完整的批語。':'這次答對 '+sc+'／'+n+' 題，看一下綠色的答案再做一次。'}</p>`); return; }
+  const q=c[4][r.q]; const o=[1,2,3]; for(let x=2;x>0;x--){const y=Math.floor(Math.random()*(x+1));[o[x],o[y]]=[o[y],o[x]];}
+  box.innerHTML=`<p class="qn">第 ${r.q+1} 題，共 ${n} 題</p><p class="qq">${esc(q[0])}</p>${o.map(j=>`<button class="opt" data-cz="ans" data-j="${j}"><span class="dot"></span><span class="tx">${esc(q[j])}</span></button>`).join('')}<div class="after"></div>`;
+}
+function caseAct(b){const card=b.closest('.cz'); const k=card?+card.dataset.k:-1; const a=b.dataset.cz;
+  if(a==='tog'){openCz=openCz===k?null:k;CZ=null;drawCases();const el=document.querySelector('.cz.open');if(el)el.scrollIntoView({block:'nearest'});}
+  else if(a==='go'){CZ={k,q:0,score:0,lock:false};czDraw(k);}
+  else if(a==='ans'){const r=CZ; if(!r||r.lock)return; r.lock=true; const box=$('cz'+k); box.querySelectorAll('.opt').forEach(o=>{o.disabled=true; if(+o.dataset.j===1)o.classList.add('right'); else if(o===b)o.classList.add('wrong');});
+    const ok=+b.dataset.j===1; if(ok)r.score++; box.querySelector('.after').innerHTML=`<p class="res ${ok?'ok':'no'}">${ok?'答對了。':'答錯了，綠色那個才對。'}</p><div class="btns"><button data-cz="nx">${r.q===CASES[k][4].length-1?'看成績':'下一題'}</button></div>`;}
+  else if(a==='nx'){if(CZ){CZ.q++;CZ.lock=false;czDraw(k);}}
+  else if(a==='copy'){const t=$('pzText').value; const w=$('pzWarn'); navigator.clipboard.writeText(t).then(()=>{w.className='warn fine';w.textContent='已複製。';}).catch(()=>{w.className='warn';w.textContent='這裡不能自動複製，請長按文字自己複製。';});}
+}
+function fmtKb(p){ let lead='',rest=p; const m=p.match(/^([^：。，；]{1,14})：([\s\S]+)$/); if(m){lead=m[1];rest=m[2];}
+  const parts=(rest.match(/[^。]+。?/g)||[rest]).map(x=>x.trim()).filter(Boolean);
+  const tag=t=>esc(t).replace(/優點是/g,'<i class="tg g">優點</i>').replace(/缺點是/g,'<i class="tg r">缺點</i>').replace(/(^|；)喜(?![神用])/g,'$1<i class="tg g">喜</i>').replace(/(^|；)忌(?![神上])/g,'$1<i class="tg r">忌</i>').replace(/；/g,'<br>');
+  return `<li>${lead?`<b class="ld">${esc(lead)}</b>`:''}${parts.map((t,i)=>`<span class="${i===0?'s1':'s2'}">${tag(t)}</span>`).join('')}</li>`; }
+$('artPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;art=b.dataset.a;openLes=null;QS_RUN=null;CZ=null;openCz=null;
+  document.querySelectorAll('#artPick button').forEach(x=>x.classList.toggle('on',x===b));drawLessons();});
+$('lessons').addEventListener('click',e=>{const cb=e.target.closest('[data-cz]');if(cb){caseAct(cb);return;}const b=e.target.closest('[data-act]');if(!b)return;const card=b.closest('.les');const i=+card.dataset.i;
+  const a=b.dataset.act;
+  if(a==='tog'){openLes=openLes===i?null:i;document.querySelectorAll('.les').forEach(c=>c.classList.toggle('open',+c.dataset.i===openLes));}
+  else if(a==='fin'){DONE[art+i]=!DONE[art+i];ls.set('zb_done',JSON.stringify(DONE));drawLessons();saveProg();}
+  else if(a==='qz'){const sh=()=>{const o=[1,2,3];for(let x=2;x>0;x--){const y=Math.floor(Math.random()*(x+1));[o[x],o[y]]=[o[y],o[x]];}return o;};const nq=QZ[art][i].length,ix=[...Array(nq).keys()];for(let x=nq-1;x>0;x--){const y=Math.floor(Math.random()*(x+1));[ix[x],ix[y]]=[ix[y],ix[x]];}QS_RUN={i,k:0,score:0,qs:ix.slice(0,3),ord:[sh(),sh(),sh()],lock:false};quizDraw(i);}
+  else if(a==='qa'){quizPick(i,b);}
+  else if(a==='qn'){if(QS_RUN){QS_RUN.k++;QS_RUN.lock=false;quizDraw(i);}}
+  else if(a==='tool'){backTo='learn';show('tools');openTool(b.dataset.t);}
+  else if(a==='ref'){backTo='learn';show('classics');openChap(b.dataset.b,b.dataset.c,'').catch(()=>gmsg('沒載入成功，請再點一次。'));}
+  else if(a==='kw'){backTo='learn';show('classics');$('kw').value=b.dataset.k;search();}
+});
+let backTo=null;
+
+/* ---------- 工具 ---------- */
+const TOOLSRC={zwpan:'tools/zwpan.html',zwcha:'tools/zwcha.html',bzcha:'tools/bzcha.html'};
+function openTool(t){
+  document.querySelectorAll('#toolPick button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const f=$('toolFrame'); $('toolHint').style.display='none';
+  if(t==='bzpan'){f.style.display='none';$('bzpan').style.display='block';}
+  else{$('bzpan').style.display='none';f.style.display='block';if(f.dataset.t!==t){f.src=TOOLSRC[t];f.dataset.t=t;}}
+}
+$('toolPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openTool(b.dataset.t);});
+$('toolHint').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)openTool(b.dataset.t);});
+let sex=1;
+$('sex').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sex=+b.dataset.s;document.querySelectorAll('#sex button').forEach(x=>x.classList.toggle('on',x===b));});
+function runBazi(){
+  const y=num($('by').value),m=num($('bm').value),d=num($('bd').value),h=num($('bh').value),mi=$('bi').value.trim()===''?0:num($('bi').value);
+  if(!(y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31&&h>=0&&h<=23&&mi>=0&&mi<=59)||new Date(y,m-1,d).getDate()!==d){$('bzMsg').textContent='請填西元年（1900–2100）、月、日、時（0–23）。';return;}
+  $('bzMsg').textContent='';
+  try{
+    const s=Solar.fromYmdHms(y,m,d,h,mi,0), l=s.getLunar(), ec=l.getEightChar(); ec.setSect(1);
+    const P=[['年',ec.getYear()],['月',ec.getMonth()],['日',ec.getDay()],['時',ec.getTime()]]; const dg=P[2][1][0];
+    const yun=ec.getYun(sex), dy=yun.getDaYun().slice(1,9);
+    const wx=c=>GAN.includes(c)?ganWx(c):zhiWx(c);
+    const tw=t=>String(t).replace(/[剑锋钗钏驿炉涧灯头蜡杨长雳]/g,c=>({剑:'劍',锋:'鋒',钗:'釵',钏:'釧',驿:'驛',炉:'爐',涧:'澗',灯:'燈',头:'頭',蜡:'蠟',杨:'楊',长:'長',雳:'靂'}[c])).replace('临官','臨官').replace('冠带','冠帶').replace('养','養');
+    const NY=[ec.getYearNaYin(),ec.getMonthNaYin(),ec.getDayNaYin(),ec.getTimeNaYin()].map(tw);
+    const DS=[ec.getYearDiShi(),ec.getMonthDiShi(),ec.getDayDiShi(),ec.getTimeDiShi()].map(tw);
+    const mi5=WX5.indexOf(zhiWx(P[1][1][1]));
+    const WSX=['旺','相','死','囚','休'].map((n,k)=>`<span class="w${WX5[(mi5+k)%5]}">${WX5[(mi5+k)%5]}${n}</span>`).join('　');
+    $('bzOut').innerHTML=`<div class="card"><h2>四柱（由右到左：年、月、日、時）</h2>
+     <p class="sub" style="margin:0">國曆 ${y}/${m}/${d} ${h} 時 ${mi} 分・農曆${l.getMonthInChinese()}月${l.getDayInChinese()}・${sex?'男':'女'}</p>
+     <div class="bz4">${P.map((x,i)=>`<div class="pl"><small>${x[0]}柱</small><em>${i===2?'日主':tenGod(dg,x[1][0])}</em><b><span class="w${wx(x[1][0])}">${x[1][0]}</span><span class="w${wx(x[1][1])}">${x[1][1]}</span></b>
+       <div class="hide">${[...HIDE[x[1][1]]].map(g=>`<span class="w${ganWx(g)}">${g}</span> ${tenGod(dg,g)}`).join('<br>')}</div>
+       <div class="hide">${DS[i]}<br>${NY[i]}</div></div>`).join('')}</div>
+     <p class="sub" style="margin:8px 0 0">每柱由上到下：十神、干支、藏干和藏干十神、日主在這一支的十二長生、納音。</p></div>
+     <div class="card"><h2>命盤資訊</h2><div class="info">
+      <div><small>月令五行</small><b>${WSX}</b></div>
+      <div><small>日空</small><b>${esc(ec.getDayXunKong())}</b></div><div><small>年空</small><b>${esc(ec.getYearXunKong())}</b></div>
+      <div><small>胎元</small><b>${esc(ec.getTaiYuan())}</b></div><div><small>胎息</small><b>${esc(ec.getTaiXi())}</b></div>
+      <div><small>命宮</small><b>${esc(ec.getMingGong())}</b></div><div><small>身宮</small><b>${esc(ec.getShenGong())}</b></div>
+      <div><small>上一個節</small><b>${esc((JQ[l.getPrevJie(true).getName()]||[l.getPrevJie(true).getName()])[0])}</b></div>
+     </div><p class="sub" style="margin:8px 0 0">人元司令、用神喜忌要等「定案」選好才會加。</p></div>
+     <div class="card"><h2>大運</h2><p class="sub" style="margin:0">出生後 ${yun.getStartYear()} 年 ${yun.getStartMonth()} 個月 ${yun.getStartDay()} 天起運，${yun.isForward()?'順排':'逆排'}。</p>
+     <div class="dy">${dy.map(q=>{const g=q.getGanZhi();return `<div><small>${q.getStartAge()} 歲・${q.getStartYear()}</small><b><span class="w${wx(g[0])}">${g[0]}</span><span class="w${wx(g[1])}">${g[1]}</span></b><small>${tenGod(dg,g[0])}</small></div>`;}).join('')}</div>
+     <p class="sub" style="margin:10px 0 0">晚上 11 點後算隔天。旺衰、用神請照課程第 7、8 課自己判，這裡不替你下結論。</p></div>`;
+  }catch(e){$('bzMsg').textContent='這個日期排不出來，請檢查有沒有填錯。';}
+}
+$('bzRun').addEventListener('click',runBazi);
+
+/* ---------- 古籍 ---------- */
+let BOOKS=null; const DATA={}; let cur=null;
+const BK={zwqs:['#6a55c9','#3f2f93','紫微全書','紫微斗數全書'],zwsy:['#8a5a2b','#5a3a1a','明刻書影','全書明刻書影'],zpzq:['#d85c40','#9e3019','子平真詮'],dts:['#4d73c9','#27458f','滴天髓','滴天髓'],yhzp:['#7a55b8','#4a2f86','淵海子平'],qtbj:['#d0603f','#97351c','窮通寶鑑'],mlyy:['#3f8f6a','#1f5a3f','命理約言'],smth:['#4a7fc0','#234f8c','三命通會'],sftk:['#3f9a8f','#1f6259','神峰通考'],zwgb:['#56509a','#2f2b66','斗數古本','紫微斗數古本']};
+async function loadBooks(){ if(BOOKS)return BOOKS; const r=await fetch('gj/books.json'); BOOKS=await r.json(); return BOOKS; }
+async function loadBook(id){ if(DATA[id])return DATA[id]; const r=await fetch('gj/'+id+'.json'); DATA[id]=await r.json(); return DATA[id]; }
+function gmsg(t){$('gjMsg').textContent=t;}
+async function drawBooks(){
+  try{ const bs=await loadBooks();
+    $('books').innerHTML=bs.map(b=>{const k=BK[b.id]||['#5a45b5','#3b2d8c',b.title];return `<button data-b="${b.id}"><span class="bk" style="--img:url(art/bk_${b.id}.jpg)"><i>${esc(k[2])}</i></span><b>${esc(k[3]||b.title)}</b><span>${esc(b.art)}・${b.ch.length} 篇</span></button>`;}).join('');
+  }catch(e){ gmsg('古籍資料沒載入成功，請重新整理再試。'); }
+}
+function markBook(id){document.querySelectorAll('#books button').forEach(x=>x.classList.toggle('on',x.dataset.b===id));}
+async function openToc(id){ cur=null;markBook(id);
+  const b=(await loadBooks()).find(x=>x.id===id); gmsg(b.title+'：'+b.era);
+  $('gjOut').innerHTML=(b.img?'<div class="picgrid">':'')+b.ch.map(c=>c[2]?`<button class="chap pic" data-b="${id}" data-c="${c[0]}"><span class="th" style="background-image:url(sy/ts${c[2][0]}.jpg);background-size:100% ${c[2][2]*100}%;background-position:0 ${c[2][2]>1?c[2][1]*100/(c[2][2]-1):0}%"></span><b>${esc(c[1])}</b></button>`:`<button class="chap" data-b="${id}" data-c="${c[0]}"><b>${esc(c[1])}</b></button>`).join('')+(b.img?'</div>':'');
+}
+function hl(text,kw){ if(!kw)return esc(text); return esc(text).split(esc(kw)).join('<mark>'+esc(kw)+'</mark>'); }
+async function openChap(bid,cid,kw){
+  gmsg('載入中…');
+  const bs=await loadBooks(); const b=bs.find(x=>x.id===bid); const d=await loadBook(bid); const c=d[cid]; const idx=b.ch.findIndex(x=>x[0]===cid);
+  const n=c.n||{}; cur={bid,cid,kw}; markBook(bid); gmsg('');
+  $('gjOut').innerHTML=`<div class="reader"><div class="top">${backTo?`<button class="back fill" data-back="1">回課程</button>`:''}<button class="back" data-toc="${bid}">這本書的目錄</button></div>
+   <h2>${esc(b.ch[idx][1])}</h2><p class="src">《${esc(b.title)}》</p>
+   ${n.plain?`<h4>白話</h4><div class="plain">${(n.plain.length>90?(n.plain.match(/[^。]+。?/g)||[n.plain]):[n.plain]).map((t,i)=>`<p class="${i===0&&n.plain.length>90?'p1':''}">${hl(t.trim(),kw)}</p>`).join('')}</div>`:''}
+   ${c.im?`<p class="src">原書照片。字太小可以按「放大」，放大後用手指左右移動。</p><div class="btns"><button data-zoom="1">放大</button></div><div class="scan" id="scan"><img alt="原書照片" src="${c.im}"></div>`:`<h4>原文</h4><div class="orig">${c.x.split(/\n+/).filter(t=>t.trim()).map(t=>`<p>${hl(t,kw)}</p>`).join('')}</div>`}
+   ${n.terms&&n.terms.length?`<h4>字詞</h4><dl>${n.terms.map(t=>`<dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd>`).join('')}</dl>`:''}
+   ${n.points&&n.points.length?`<h4>重點</h4><ul>${n.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+   ${n.check?`<h4>原文可能的錯字</h4><div>${esc(n.check)}</div>`:''}
+   <div class="nav2"><button data-b="${bid}" data-c="${idx>0?b.ch[idx-1][0]:''}" ${idx>0?'':'disabled'}>上一篇</button><button data-b="${bid}" data-c="${idx<b.ch.length-1?b.ch[idx+1][0]:''}" ${idx<b.ch.length-1?'':'disabled'}>下一篇</button></div></div>`;
+  $('gjOut').scrollIntoView({block:'start'});
+}
+async function search(){
+  const kw=$('kw').value.trim(); if(!kw){gmsg('先輸入要找的字。');return;}
+  cur=null;markBook('');$('gjOut').innerHTML='';gmsg('搜尋中…');
+  try{
+    const bs=await loadBooks(); const hits=[]; let total=0;
+    for(const b of bs){ gmsg('搜尋中：'+b.title); const d=await loadBook(b.id);
+      for(const c of b.ch){ const v=d[c[0]]; if(!v)continue; const n=v.n||{};
+        let i=v.x.indexOf(kw), src=v.x, where='原文';
+        if(i<0&&n.plain){i=n.plain.indexOf(kw);src=n.plain;where='白話';}
+        if(i<0&&c[1].indexOf(kw)>=0){i=0;src=v.x;where='篇名';}
+        if(i<0)continue; total++;
+        if(hits.length<80){const s=Math.max(0,i-22);hits.push({b,c,where,snip:(s>0?'…':'')+src.slice(s,i+kw.length+46).replace(/\s+/g,' ')+'…'});}
+      } }
+    gmsg(total?`「${kw}」找到 ${total} 篇${total>80?'，先列前 80 篇':''}。`:`九本書裡都找不到「${kw}」。`);
+    $('gjOut').innerHTML=hits.map(h=>`<button class="hit" data-b="${h.b.id}" data-c="${h.c[0]}" data-k="1"><b>${esc(h.c[1])}</b><small>《${esc(h.b.title)}》・${h.where}</small><span>${hl(h.snip,kw)}</span></button>`).join('');
+  }catch(e){ gmsg('搜尋沒成功，請重新整理再試。'); }
+}
+$('chips').innerHTML=['化忌','三方','廟旺','夾','格局','用神','調候','通根','傷官','大運'].map(k=>`<button>${k}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('kw').value=b.textContent;search();}});
+$('go').addEventListener('click',search);
+$('kw').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
+$('books').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openToc(b.dataset.b).catch(()=>gmsg('沒載入成功，請再點一次。'));});
+$('gjOut').addEventListener('click',e=>{
+  if(e.target.closest('[data-back]')){const v=backTo||'learn';backTo=null;show(v,true);return;}
+  const z=e.target.closest('[data-zoom]'); if(z){const sc=$('scan'); const on=sc.classList.toggle('big'); z.textContent=on?'縮回':'放大'; return;}
+  const t=e.target.closest('[data-toc]'); if(t){openToc(t.dataset.toc);return;}
+  const b=e.target.closest('[data-c]'); if(b&&b.dataset.c){openChap(b.dataset.b,b.dataset.c,b.dataset.k?$('kw').value.trim():(cur&&cur.kw)||'').catch(()=>gmsg('沒載入成功，請再點一次。'));}
+});
+
+/* ---------- 定案 ---------- */
+const QS=[
+ {g:'all',gt:'整體',id:'s1',q:'這套給誰用？',d:'會決定哪些教材可以放進去。',o:['學苑：老師和學員用','我個人：對外賣','兩邊都要'],r:0},
+ {g:'zw',gt:'紫微斗數',id:'z1',q:'三方四正怎麼教？',d:'速查表和新手村寫百分比，十八關拿掉了。',o:['只講主從順序，不給百分比','本宮 50、對宮 30、三合各 10'],r:0},
+ {g:'zw',id:'z2',q:'廟旺怎麼定義？',d:'三個版本說法都不一樣。',o:['看發揮狀態和能見度，不單獨判吉凶','顯性或隱性，不是吉凶','顯性隱性，再加優缺點放大'],r:0},
+ {g:'zw',id:'z3',q:'空宮借對宮的星？',d:'',o:['只是參看，不等於本宮坐這顆星','借來的力量算一半'],r:0},
+ {g:'zw',id:'z4',q:'化忌怎麼講？',d:'100 問答和新手村寫法相反。',o:['忌就是忌，不美化（但不嚇人）','是課題，不是純凶'],r:0},
+ {g:'zw',id:'z5',q:'庚年四化？',d:'祿、權、科、忌的順序。',o:['太陽、武曲、太陰、天同（現在用的）','太陽、武曲、天同、太陰'],r:0},
+ {g:'zw',id:'z6',q:'戊年、壬年的化科？',d:'',o:['戊右弼、壬左輔（現在用的）','戊太陽、壬天府'],r:0},
+ {g:'zw',id:'z7',q:'閏月出生怎麼算？',d:'',o:['前半個月算本月，後半個月算下個月','整個月都算本月','整個月都算下個月'],r:0},
+ {g:'zw',id:'z8',q:'廟旺表用哪一張？',d:'',o:['排盤系統現在那張','等我給講義的表'],r:0},
+ {g:'zw',id:'z9',q:'天馬怎麼安？',d:'對星僑的盤時發現兩種排法。',o:['看出生年的地支','看出生月'],r:0},
+ {g:'zw',id:'z10',q:'道場進階課裡的「自化」？',d:'三合派不用，但課裡有寫。',o:['拿掉','留著'],r:0},
+ {g:'bz',gt:'八字',id:'b1',q:'教學主軸？',d:'道場已照第一種校正，七月講義是第二種。',o:['先旺衰、再用神、後格局','格局用神為主（月令定格）'],r:0},
+ {g:'bz',id:'b2',q:'陰干的十二長生？',d:'',o:['陰干逆行（現在用的）','陰陽同生同死'],r:0},
+ {g:'bz',id:'b3',q:'晚上 11 點後出生？',d:'',o:['算隔天（跟紫微一樣）','分早子時、晚子時'],r:0},
+ {g:'bz',id:'b4',q:'大運十年怎麼看？',d:'道場和舊學習系統寫法不同。',o:['前五年看天干、後五年看地支','十年一起看，地支為重'],r:0},
+ {g:'bz',id:'b5',q:'人元司令的天數表？',d:'現在這張和星僑有時差一格。',o:['維持現在的表','改成跟星僑一樣'],r:0},
+ {g:'bz',id:'b6',q:'用神、喜神、忌神的排法？',d:'',o:['照課程規則算（現在用的）','改成跟星僑一樣'],r:0}
+];
+let ANS={}, dbDoc=null, dbReady=false, saving=false, pending=false, progDoc=null, progT=0;
+function saveProg(){ if(!progDoc)return; clearTimeout(progT); progT=setTimeout(()=>{progDoc.set({done:DONE,quiz:QB,cases:CB,me:ls.get('zb_me')||'',at:new Date().toISOString()}).catch(()=>{});},800); }
+function drawQs(){
+  $('qs').innerHTML=QS.map(q=>`${q.gt?`<div class="grp ${q.g}">${esc(q.gt)}</div>`:''}<div class="q" id="q-${q.id}"><h3>${esc(q.q)}</h3>${q.d?`<p>${esc(q.d)}</p>`:''}
+  ${q.o.map((o,i)=>`<button class="opt${ANS[q.id]===i?' on':''}" data-q="${q.id}" data-i="${i}"><span class="dot"></span><span class="tx">${esc(o)}</span>${q.r===i?'<em>建議</em>':''}</button>`).join('')}</div>`).join('');
+}
+function msg(t){$('saveMsg').textContent=t;}
+function count(){const n=QS.filter(q=>ANS[q.id]!=null).length;return `已選 ${n}／${QS.length} 題`;}
+async function save(){
+  if(!dbDoc||!dbReady){msg(count()+'。這支裝置沒辦法存，請按「複製我的決定」傳給我。');return;}
+  if(saving){pending=true;return;}
+  saving=true;msg('儲存中…');
+  try{ await dbDoc.set({answers:ANS,labels:Object.fromEntries(QS.filter(q=>ANS[q.id]!=null).map(q=>[q.id,q.q+' → '+q.o[ANS[q.id]]])),at:new Date().toISOString()}); msg(count()+'，已存好。'); }
+  catch(e){ msg('沒存成功，請按「複製我的決定」傳給我。'); }
+  saving=false; if(pending){pending=false;save();}
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
+  ANS[b.dataset.q]=+b.dataset.i;
+  document.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle('on',x===b));save();});
+$('allRec').addEventListener('click',()=>{QS.forEach(q=>{if(ANS[q.id]==null)ANS[q.id]=q.r;});drawQs();save();});
+$('copyAns').addEventListener('click',async()=>{
+  const t='紫微八字定案\n'+QS.map(q=>`${q.q} ${ANS[q.id]==null?'（還沒選）':q.o[ANS[q.id]]}`).join('\n');
+  try{await navigator.clipboard.writeText(t);msg('已複製，貼給我就可以。');}catch(e){msg('這裡不能自動複製，請直接跟我說你選了哪些。');}
+});
+async function initDb(){
+  msg('讀取之前選的…');
+  const timer=setTimeout(()=>{ if(!dbReady) msg('讀不到之前的紀錄，可以先選，再按「複製我的決定」。'); },10000);
+  try{
+    const db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+    if(!db){clearTimeout(timer);msg('可以直接選；選完按「複製我的決定」傳給我。');return;}
+    try{ const pd=db.doc('progress/main'); const ps=await pd.get();
+      if(!(ps.metadata&&ps.metadata.fromCache&&!ps.exists)){
+        if(ps.exists){const d=ps.data()||{}; let ch=false; for(const k in (d.done||{})){ if(d.done[k]&&!DONE[k]){DONE[k]=true;ch=true;} }
+          for(const k in (d.quiz||{})){ if(Number.isInteger(d.quiz[k])&&(QB[k]==null||d.quiz[k]>QB[k])){QB[k]=d.quiz[k];ch=true;} } if(ch)ls.set('zb_quiz',JSON.stringify(QB)); for(const k in (d.cases||{})){ if(Number.isInteger(d.cases[k])&&(CB[k]==null||d.cases[k]>CB[k])){CB[k]=d.cases[k];ch=true;} } if(ch)ls.set('zb_case',JSON.stringify(CB));
+          if(d.me&&!ls.get('zb_me')){ls.set('zb_me',d.me);sayTen();}
+          if(ch){ls.set('zb_done',JSON.stringify(DONE));drawLessons();drawHome();}}
+        progDoc=pd; } }catch(e){}
+    dbDoc=db.doc('decisions/main');
+    const snap=await dbDoc.get();
+    clearTimeout(timer);
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.exists){ msg('連線不穩，先不要選，等一下再開。'); return; }
+    const picked=Object.keys(ANS).length>0;
+    if(snap.exists){const d=snap.data()||{};const a=d.answers||{};QS.forEach(q=>{if(Number.isInteger(a[q.id])&&a[q.id]<q.o.length&&ANS[q.id]==null)ANS[q.id]=a[q.id];});}
+    dbReady=true;drawQs();
+    if(picked)save();else msg(count()+'。');
+  }catch(e){clearTimeout(timer);msg('可以直接選；選完按「複製我的決定」傳給我。');}
+}
+
+/* ---------- 啟動 ---------- */
+if(location.hash==='#decide')ls.set('zb_admin','1');
+const ADMIN=ls.get('zb_admin')==='1'; document.body.classList.toggle('pub',!ADMIN);
+drawToday(); drawLessons(); drawQs(); drawBooks(); show(location.hash.slice(1)||'home'); if(ADMIN)initDb();
+(()=>{let n=0,t=0;document.querySelector('#v-home .hello').addEventListener('click',()=>{const now=Date.now(); n=(now-t<1500)?n+1:1; t=now; if(n>=5){ls.set('zb_admin','1');location.hash='#decide';location.reload();}});})();
+</script>
+</body>
+</html>
