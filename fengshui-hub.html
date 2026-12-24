@@ -1659,6 +1659,11 @@ function useHeading(k){if(CP.sm==null)return;const h=Math.round(CP.sm*10)/10,x=k
  S.zuo=shanFromDeg(x+180);S.degX=String(Math.round(x*10)/10);save();buzz([30,60,30]);closeCompass();
  if(S.done){renderAll();alertMsg(`已設定：坐${SHAN[S.zuo].n}向${SHAN[oppIdx(S.zuo)].n}（向 ${S.degX}°）`);}
  else{renderHome();}}
+/* 公開網站上：把連到私人頁面的按鈕改連公開版工具 */
+(function(){if(!/github\.io$/.test(location.hostname))return;
+ const M={'C9qkKF7KmyJLhx1tsN4fmo':['./liuyao.html','想自己排卦：開啟 六爻排盤'],'2QYj6mNkcfwQrvgFgB8JZQ':['./qimen.html',null],'PuvMCTCBEBjpbr93psde2G':['./bazi.html','看完整八字：開啟 八字速查'],'AdcLjtUVEGWvhdaw5xjyih':[null,null]};
+ const fix=()=>document.querySelectorAll('a[href*="claude.ai/artifact/"]').forEach(a=>{const k=a.href.split('/').pop(),m=M[k];if(!m)return;if(!m[0]){a.style.display='none';a.removeAttribute('href');return;}a.href=m[0];if(m[1])a.textContent=m[1];});
+ new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix();})();
 
 /* ---------- 占宅分頁 ---------- */
 function zTime(){return S.zt&&S.zt.length===5?S.zt:nowParts();}
