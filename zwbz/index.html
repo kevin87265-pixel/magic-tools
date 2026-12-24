@@ -547,6 +547,7 @@ body.pub .nav div{grid-template-columns:repeat(4,1fr)}
 .kpan b{background:#fff;border:1.5px solid var(--line)}
 .kwclose{display:block;margin:14px auto 0;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 18px;font-size:14.5px;font-weight:800;color:var(--ink2)}
 
+.jq.fest{background:#fff3d6;color:#8a5a00;border-radius:999px;padding:1px 9px;font-weight:800}
 .kwend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .kwend .kwclose{margin:0}
 .kwgo{border:0;border-radius:999px;padding:6px 18px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#6c58c8,#4c3ba2)}
@@ -609,7 +610,8 @@ const JQ={'立春':['立春','春天開始，木氣初生。'],'雨水':['雨水
 '立冬':['立冬','冬天開始，水氣初生。'],'小雪':['小雪','開始下雪，量還不大。'],'大雪':['大雪','雪變大，天地收藏。'],'冬至':['冬至','白天最短，一陽初生，吃湯圓。'],'小寒':['小寒','開始冷，還沒到最冷。'],'大寒':['大寒','一年最冷，冬天最後一個節氣。']};
 const FEST={'春节':'春節','元宵节':'元宵節','端午节':'端午節','七夕节':'七夕','七夕':'七夕','中元节':'中元節','中秋节':'中秋節','重阳节':'重陽節','腊八节':'臘八','除夕':'除夕','小年':'小年','元旦节':'元旦','平安夜':'平安夜','圣诞节':'聖誕節'};
 const THEME={木:['#dbf1e1','#25703f','petal'],火:['#fde0d6','#b23a1c','ember'],土:['#f5e8c8','#7d5a0c','leaf'],金:['#e6eaf0','#4d5868','leaf'],水:['#d7e6f8','#24437f','snow']};
-let FXKIND='snow', DAYGZ='';
+let FXKIND='snow', DAYGZ='', FXCOL=null, FXN=9;
+const FESTFX={'春節':['petal',['#f2b84b','#d8452e'],'新年快樂，新的一年從立春換年柱。'],'元宵節':['ember',['#ffd27a','#f08a3c'],'元宵節快樂，今天是正月十五。'],'端午節':['leaf',['#8fc98a','#4c9a5a'],'端午安康，午月火旺。'],'七夕':['snow',['#ffffff','#c9b6f2'],'七夕快樂。'],'中元節':['ember',['#ffe2a8','#e9a23b'],'中元節，心存敬意就好。'],'中秋節':['snow',['#fff3c4','#f2cf63'],'中秋節快樂，今天是八月十五月圓。'],'重陽節':['leaf',['#f6d365','#e39a2d'],'重陽節，九九登高。'],'臘八':['snow',['#ffffff','#e7c9a5'],'臘八，快過年了。'],'小年':['petal',['#f2b84b','#d8452e'],'小年，開始準備過年。'],'除夕':['petal',['#f2b84b','#d8452e'],'除夕，一家團圓。'],'元旦':['petal',['#f9d77e','#ef8f6b'],'元旦快樂，新的一年開始。'],'平安夜':['snow',['#ffffff','#b7dcc0'],'平安夜，祝你平安。'],'聖誕節':['snow',['#ffffff','#e58f8f'],'聖誕快樂。']};
 function sayTen(){ const g=ls.get('zb_me'); if(!DAYGZ)return;
   document.querySelectorAll('#gans button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
   $('tGz').innerHTML=`<span class="w${ganWx(DAYGZ[0])}">${DAYGZ[0]}</span><span class="w${zhiWx(DAYGZ[1])}">${DAYGZ[1]}</span>`;
@@ -624,10 +626,13 @@ function drawToday(){
     const prev=l.getPrevJieQi(true), next=l.getNextJieQi(true);
     const cur=JQ[prev.getName()]||[prev.getName(),''];
     const fs=[...l.getFestivals(),...s.getFestivals()].map(f=>FEST[f]).filter(Boolean);
+    try{const tf=new URLSearchParams(location.search).get('fest'); if(tf&&FESTFX[tf])fs.unshift(tf);}catch(e){}
+    const fx=fs[0]&&FESTFX[fs[0]]; if(fx){FXKIND=fx[0];FXCOL=fx[1];FXN=14;}
+    $('hJq').classList.toggle('fest',!!fx);
     $('hDate').textContent=`${s.getMonth()} 月 ${s.getDay()} 日・農曆${l.getMonthInChinese()}月${l.getDayInChinese()}`;
-    $('hJq').textContent=(fs[0]?fs[0]+'・':'')+cur[0]+'・'+mWx+'當令';
+    $('hJq').textContent=fs[0]?fs[0]+'・'+cur[0]:cur[0]+'・'+mWx+'當令';
     const ns=next.getSolar(); const days=Math.round((new Date(ns.getYear(),ns.getMonth()-1,ns.getDay())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
-    $('jqSay').textContent=`${cur[0]}：${cur[1]}下一個節氣是${(JQ[next.getName()]||[next.getName()])[0]}，還有 ${days} 天。`;
+    $('jqSay').textContent=(fx?fx[2]+' ':'')+`${cur[0]}：${cur[1]}下一個節氣是${(JQ[next.getName()]||[next.getName()])[0]}，還有 ${days} 天。`;
     $('pillars').innerHTML=p.map(x=>`<div class="pl"><small>${x[0]}柱</small><b><span class="w${ganWx(x[1][0])}">${x[1][0]}</span><span class="w${zhiWx(x[1][1])}">${x[1][1]}</span></b><i><span class="w${ganWx(x[1][0])}">${ganWx(x[1][0])}</span>・<span class="w${zhiWx(x[1][1])}">${zhiWx(x[1][1])}</span></i></div>`).join('');
     $('gans').innerHTML=[...GAN].map(g=>`<button data-g="${g}" class="w${ganWx(g)}">${g}</button>`).join('');
     $('gans').onclick=e=>{const b=e.target.closest('button');if(b){ls.set('zb_me',b.dataset.g);sayTen();saveProg();}};
@@ -655,8 +660,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fxSize(){const c=$('fxc'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;return [r.width,r.height,d];}
 function fxStart(){ $('fxBtn').textContent='飄落特效：'+(fxOn?'開':'關'); fxStop(); if(!fxOn||reduce)return;
   let [w,h,d]=fxSize(); if(!w)return; const ctx=$('fxc').getContext('2d'); const up=FXKIND==='ember';
-  const col={snow:['#ffffff','#a9c2e6'],petal:['#f9c6d5','#eda0b8'],ember:['#ffd0a3','#f3a374'],leaf:['#e8c77e','#c9a04e']}[FXKIND];
-  fxP=Array.from({length:9},()=>({x:Math.random()*w,y:Math.random()*h,r:1.6+Math.random()*2.2,v:.1+Math.random()*.16,s:Math.random()*6.28}));
+  const col={snow:['#ffffff','#a9c2e6'],petal:['#f9c6d5','#eda0b8'],ember:['#ffd0a3','#f3a374'],leaf:['#e8c77e','#c9a04e']}[FXKIND]; if(FXCOL){col[0]=FXCOL[0];col[1]=FXCOL[1];}
+  fxP=Array.from({length:FXN},()=>({x:Math.random()*w,y:Math.random()*h,r:1.6+Math.random()*2.2,v:.1+Math.random()*.16,s:Math.random()*6.28}));
   let last=0;
   const step=t=>{ fxRaf=requestAnimationFrame(step); if(t-last<40)return; last=t;
     ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,w,h);
